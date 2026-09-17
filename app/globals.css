@@ -1,39 +1,85 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
-/* ── Cosmic Dark Theme ────────────────────────────── */
+/* ═══════════════════════════════════════════════════════════════════════════
+   DESIGN TOKENS
+   One palette for the whole product — marketing site, creator dashboard and
+   admin panel. Surfaces are a 4-step elevation ramp; violet→cyan is the brand
+   accent; red/amber/emerald stay reserved for semantic state only.
+   ═══════════════════════════════════════════════════════════════════════════ */
 
 :root {
-  --background: #06050e;
-  --foreground: #e8e6f0;
-  --card: rgba(15, 13, 30, 0.7);
-  --card-foreground: #e8e6f0;
-  --primary: #7c3aed;
+  /* ── Surfaces (elevation ramp) ── */
+  --surface-0: #06050e; /* page background */
+  --surface-1: #0d0b1a; /* panels, sidebars */
+  --surface-2: #14122a; /* cards */
+  --surface-3: #1d1a38; /* raised / hovered cards, modals */
+
+  /* ── Brand ── */
+  --brand: #7c3aed;
+  --brand-strong: #6d28d9;
+  --brand-soft: #a855f7;
+  --accent: #06b6d4;
+  --accent-soft: #22d3ee;
+
+  /*
+   * ── Text ──
+   * Three steps, all chosen to clear WCAG AA (4.5:1) for body text against the
+   * surface ramp. The old white/30–white/50 values sat around 2–3:1.
+   */
+  --text-primary: #f1eff7; /* 17:1 on surface-0 */
+  --text-secondary: #a8a4bb; /* 8.1:1 */
+  --text-tertiary: #8a86a0; /*  5.4:1 */
+
+  /* ── Lines ── */
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.14);
+
+  /* ── Semantic state ── */
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --info: #60a5fa;
+
+  /* ── Shadcn-compatible aliases (kept so existing markup keeps working) ── */
+  --background: var(--surface-0);
+  --foreground: var(--text-primary);
+  --card: var(--surface-2);
+  --card-foreground: var(--text-primary);
+  --primary: var(--brand);
   --primary-foreground: #ffffff;
   --secondary: rgba(124, 58, 237, 0.12);
   --secondary-foreground: #c4b5fd;
   --muted: rgba(255, 255, 255, 0.06);
-  --muted-foreground: #9ca3af;
-  --accent: #06b6d4;
+  --muted-foreground: var(--text-secondary);
   --accent-foreground: #ffffff;
-  --border: rgba(255, 255, 255, 0.08);
+  --border: var(--line);
   --input: rgba(255, 255, 255, 0.1);
-  --ring: #7c3aed;
-  --radius: 0.75rem;
-  --destructive: #ef4444;
+  --ring: var(--brand);
+  --destructive: var(--danger);
 
-  /* cosmic palette */
-  --cosmic-deep: #06050e;
-  --cosmic-surface: #0f0d1e;
-  --cosmic-elevated: #1a1730;
-  --cosmic-violet: #7c3aed;
-  --cosmic-purple: #a855f7;
-  --cosmic-cyan: #06b6d4;
+  /*
+   * Two extra accents that aren't part of the brand ramp: blue anchors the
+   * violet→blue CTA gradient, pink is Instagram's colour in social chrome.
+   */
   --cosmic-blue: #3b82f6;
   --cosmic-pink: #ec4899;
-  --cosmic-glow: rgba(124, 58, 237, 0.35);
+
+  /* ── Shape ── */
+  --radius: 0.75rem;
+
+  /* ── Elevation ── */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 16px -4px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 16px 40px -12px rgba(0, 0, 0, 0.6);
+  --shadow-brand: 0 8px 28px -10px rgba(124, 58, 237, 0.55);
+
+  /* ── Motion ── */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
 }
 
 @theme inline {
@@ -53,47 +99,83 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
+
+  --color-surface-0: var(--surface-0);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-accent-soft: var(--accent-soft);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary: var(--text-tertiary);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+
+  --color-cosmic-blue: var(--cosmic-blue);
+  --color-cosmic-pink: var(--cosmic-pink);
+
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
   --radius-2xl: calc(var(--radius) * 1.8);
+
   --font-sans: var(--font-inter);
-  --color-cosmic-deep: var(--cosmic-deep);
-  --color-cosmic-surface: var(--cosmic-surface);
-  --color-cosmic-elevated: var(--cosmic-elevated);
-  --color-cosmic-violet: var(--cosmic-violet);
-  --color-cosmic-purple: var(--cosmic-purple);
-  --color-cosmic-cyan: var(--cosmic-cyan);
-  --color-cosmic-blue: var(--cosmic-blue);
-  --color-cosmic-pink: var(--cosmic-pink);
-  --color-cosmic-glow: var(--cosmic-glow);
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   BASE
+   ═══════════════════════════════════════════════════════════════════════════ */
 
 @layer base {
   * {
     @apply border-border;
   }
+
   html {
     scroll-behavior: smooth;
-    overflow-x: hidden;
-    /* Stop mobile browsers from auto-inflating text on orientation change */
+    /* Sticky headers shouldn't cover the anchor they scrolled to. */
+    scroll-padding-top: 5rem;
+    /*
+     * `clip`, not `hidden`. `overflow-x: hidden` forces overflow-y to `auto`,
+     * which turns the element into a scroll container — and with both html and
+     * body doing that, wheel events land on body, which isn't itself
+     * scrollable, and the page stops responding to the mouse/trackpad.
+     * `clip` suppresses horizontal overflow without creating a scroll
+     * container at all, so the viewport keeps handling the scroll.
+     */
+    overflow-x: clip;
+    /* Stop mobile browsers auto-inflating text on orientation change. */
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
+
   body {
     background: var(--background);
     color: var(--foreground);
-    font-family: var(--font-inter), system-ui, sans-serif;
-    overflow-x: hidden;
+    font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+    /* Never let a stray wide child create a horizontal scrollbar on mobile. */
+    overflow-x: clip;
     width: 100%;
     max-width: 100%;
+    /*
+     * No `overscroll-behavior` here. It blocks scroll *chaining*, so if body
+     * ever becomes a scroll container the wheel can no longer hand the scroll
+     * up to the viewport. Scoped to modals and menus instead, where the
+     * containment is the point.
+     */
   }
 
   /*
-   * iOS Safari auto-zooms the viewport when a form control with a font-size
-   * below 16px gains focus — this is the "screen suddenly zooms in" bug.
-   * Force at least 16px on small screens so focusing an input never zooms.
+   * iOS Safari zooms the viewport when a control with font-size < 16px gains
+   * focus — the "screen suddenly zooms in" bug. Force 16px on small screens.
    */
   @media (max-width: 640px) {
     input,
@@ -103,180 +185,358 @@
     }
   }
 
-  /*
-   * Give every tappable element instant touch feedback so a tap never feels
-   * like the device hung — a subtle violet flash on press (mobile only).
-   */
+  /* Instant touch feedback so a tap never feels like the device hung. */
   button,
   a,
   [role="button"] {
     -webkit-tap-highlight-color: rgba(124, 58, 237, 0.18);
   }
+
+  /*
+   * One focus ring for the whole product. :focus-visible only, so it shows for
+   * keyboard users without putting a ring on every mouse click.
+   */
+  :focus-visible {
+    outline: 2px solid var(--brand-soft);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Headings inherit the tighter tracking rather than each page re-declaring it. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Images never overflow their container, whatever the intrinsic size. */
+  img,
+  video,
+  svg {
+    max-width: 100%;
+  }
 }
 
-/* ── Utility Classes ──────────────────────────────── */
+/* ═══════════════════════════════════════════════════════════════════════════
+   REDUCED MOTION
+   A single global opt-out. Everything decorative stops; nothing disappears.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Reveal-on-scroll must land in its final state, not stay invisible. */
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   UTILITIES
+   ═══════════════════════════════════════════════════════════════════════════ */
 
 .gradient-text {
-  background: linear-gradient(135deg, #c4b5fd 0%, #7c3aed 40%, #06b6d4 100%);
+  background: linear-gradient(135deg, #c4b5fd 0%, #7c3aed 42%, #06b6d4 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-.gradient-text-warm {
-  background: linear-gradient(135deg, #f9a8d4 0%, #a855f7 50%, #6366f1 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+/* Page gutter + max width, used by every top-level section. */
+.container-page {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  max-width: 80rem;
 }
 
+@media (min-width: 640px) {
+  .container-page {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container-page {
+    padding-inline: 2rem;
+  }
+}
+
+.container-narrow {
+  max-width: 64rem;
+}
+
+/*
+ * Frosted chrome (navbar, popovers). backdrop-filter is expensive to composite,
+ * so it's scoped to small, mostly-static surfaces — never full-page overlays.
+ */
 .glass {
-  background: rgba(15, 13, 30, 0.6);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(13, 11, 26, 0.72);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid var(--line);
 }
 
+/* The standard card. One definition instead of six hardcoded hexes. */
+.card {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+}
+
+/*
+ * Interactive cards settle rather than bounce: the border brightens and the
+ * surface lifts one step. No translate, no scale — movement on hover is what
+ * makes a grid of cards feel jumpy instead of composed.
+ */
+.card-interactive {
+  transition: border-color var(--dur-base) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out);
+}
+
+.card-interactive:hover {
+  background: var(--surface-3);
+  border-color: var(--line-strong);
+}
+
+/*
+ * Icon chip inside a card. Uniform neutral by default — the accent appears
+ * only on hover, so a grid of eight cards reads as one system instead of
+ * eight competing colours.
+ */
+.card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.625rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  color: var(--text-secondary);
+  transition: color var(--dur-base) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
+}
+
+.group:hover .card-icon {
+  background: rgba(124, 58, 237, 0.12);
+  border-color: rgba(124, 58, 237, 0.3);
+  color: var(--brand-soft);
+}
+
+/* Small uppercase label above a heading. */
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+/* Kept for markup that still references the old name. */
 .glass-card {
-  background: rgba(15, 13, 30, 0.5);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  transition: all var(--dur-slow) var(--ease-out);
 }
 
 .glass-card:hover {
-  background: rgba(20, 18, 40, 0.7);
+  background: var(--surface-3);
   border-color: rgba(124, 58, 237, 0.3);
-  box-shadow: 0 0 30px rgba(124, 58, 237, 0.12), 0 0 60px rgba(6, 182, 212, 0.06);
+  box-shadow: var(--shadow-md);
   transform: translateY(-2px);
 }
 
 .glow-violet {
-  box-shadow: 0 0 20px rgba(124, 58, 237, 0.25), 0 0 60px rgba(124, 58, 237, 0.1);
+  box-shadow: var(--shadow-brand);
 }
 
 .glow-cyan {
-  box-shadow: 0 0 20px rgba(6, 182, 212, 0.25), 0 0 60px rgba(6, 182, 212, 0.1);
+  box-shadow: 0 8px 28px -10px rgba(6, 182, 212, 0.5);
 }
 
-/* ── Keyframe Animations ──────────────────────────── */
-
-@keyframes float {
-  0%, 100% { transform: translateY(0px) scale(1); }
-  50% { transform: translateY(-20px) scale(1.02); }
+/* Horizontal-overflow guard for wide children (tables, marquees). */
+.no-x-overflow {
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
-@keyframes float-slow {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-30px) rotate(2deg); }
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-@keyframes gradient-shift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+.safe-area-top {
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
-@keyframes marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
-@keyframes pulse-glow {
-  0%, 100% { opacity: 0.4; }
-  50% { opacity: 0.8; }
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }
 
-@keyframes fade-in-up {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
+/* ═══════════════════════════════════════════════════════════════════════════
+   BACKGROUND DECORATION
+   Blurred orbs are the most expensive thing we paint. They are static (no
+   animation), capped in size, and dropped entirely on small screens where the
+   GPU cost is highest and the effect is least visible.
+   ═══════════════════════════════════════════════════════════════════════════ */
 
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+.aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  /* Paint the decoration independently of page content. */
+  contain: strict;
 }
-
-@keyframes border-glow {
-  0%, 100% { border-color: rgba(124, 58, 237, 0.3); }
-  50% { border-color: rgba(6, 182, 212, 0.3); }
-}
-
-.animate-float { animation: float 6s ease-in-out infinite; }
-.animate-float-slow { animation: float-slow 8s ease-in-out infinite; }
-.animate-gradient { animation: gradient-shift 8s ease infinite; background-size: 200% 200%; }
-.animate-marquee { animation: marquee var(--marquee-duration, 30s) linear infinite; }
-.animate-pulse-glow { animation: pulse-glow 3s ease-in-out infinite; }
-.animate-fade-in-up { animation: fade-in-up 0.6s ease-out forwards; }
-.animate-shimmer {
-  animation: shimmer 3s ease-in-out infinite;
-  background-size: 200% 100%;
-}
-.animate-border-glow { animation: border-glow 4s ease-in-out infinite; }
-
-/* ── Aurora Background Orbs ───────────────────────── */
 
 .aurora-orb {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(100px);
-  pointer-events: none;
-  opacity: 0.3;
+  filter: blur(80px);
+  opacity: 0.28;
+  will-change: auto;
 }
 
 .aurora-orb-1 {
-  width: 600px;
-  height: 600px;
-  background: radial-gradient(circle, rgba(124, 58, 237, 0.5) 0%, transparent 70%);
-  top: -200px;
-  left: -100px;
-  animation: float-slow 12s ease-in-out infinite;
+  width: 32rem;
+  height: 32rem;
+  background: radial-gradient(
+    circle,
+    rgba(124, 58, 237, 0.5) 0%,
+    transparent 70%
+  );
+  top: -10rem;
+  left: -6rem;
 }
 
 .aurora-orb-2 {
-  width: 500px;
-  height: 500px;
-  background: radial-gradient(circle, rgba(6, 182, 212, 0.4) 0%, transparent 70%);
-  top: -100px;
-  right: -150px;
-  animation: float 10s ease-in-out infinite;
-  animation-delay: 2s;
+  width: 28rem;
+  height: 28rem;
+  background: radial-gradient(
+    circle,
+    rgba(6, 182, 212, 0.38) 0%,
+    transparent 70%
+  );
+  top: -6rem;
+  right: -8rem;
+}
+
+/* Centred glow, for sections whose content is centred rather than left-aligned. */
+.aurora-orb-center {
+  width: 46rem;
+  height: 28rem;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(124, 58, 237, 0.42) 0%,
+    transparent 70%
+  );
+  top: -6rem;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 .aurora-orb-3 {
-  width: 400px;
-  height: 400px;
-  background: radial-gradient(circle, rgba(168, 85, 247, 0.3) 0%, transparent 70%);
-  bottom: -150px;
+  width: 24rem;
+  height: 24rem;
+  background: radial-gradient(
+    circle,
+    rgba(168, 85, 247, 0.3) 0%,
+    transparent 70%
+  );
+  bottom: -8rem;
   left: 30%;
-  animation: float-slow 14s ease-in-out infinite;
-  animation-delay: 4s;
 }
 
-/* ── Progress Bar ─────────────────────────────────── */
+/* Mobile GPUs choke on large blur radii — use cheaper, smaller orbs. */
+@media (max-width: 767px) {
+  .aurora-orb {
+    filter: blur(56px);
+    opacity: 0.22;
+  }
+
+  .aurora-orb-1 {
+    width: 18rem;
+    height: 18rem;
+  }
+
+  .aurora-orb-2 {
+    width: 16rem;
+    height: 16rem;
+  }
+
+  .aurora-orb-3 {
+    display: none;
+  }
+
+  .aurora-orb-center {
+    width: 26rem;
+    height: 18rem;
+  }
+}
+
+/* Faint grid overlay behind hero sections. */
+.grid-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: linear-gradient(
+      rgba(255, 255, 255, 0.12) 1px,
+      transparent 1px
+    ),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+  background-size: 60px 60px;
+  /* Fade the grid out rather than letting it hit a hard edge. */
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  -webkit-mask-image: radial-gradient(
+    ellipse at center,
+    black 30%,
+    transparent 75%
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PROGRESS
+   ═══════════════════════════════════════════════════════════════════════════ */
 
 .progress-bar {
-  height: 4px;
+  height: 6px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
+  /* Matches the campaign card's track — light enough to read on a dark card. */
+  background: rgba(255, 255, 255, 0.14);
   overflow: hidden;
 }
 
 .progress-bar-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--cosmic-violet), var(--cosmic-cyan));
-  transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  background: linear-gradient(90deg, var(--brand), var(--accent));
+  transition: width 0.7s var(--ease-out);
 }
-
-/* ── Campaign completion range slider ─────────────── */
 
 .campaign-progress-slider {
   -webkit-appearance: none;
@@ -294,10 +554,11 @@
   height: 20px;
   border-radius: 50%;
   background: #ffffff;
-  border: 3px solid #8b5cf6;
+  border: 3px solid var(--brand-soft);
   box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.2);
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
 }
 
 .campaign-progress-slider::-webkit-slider-thumb:hover {
@@ -310,52 +571,204 @@
   height: 20px;
   border-radius: 50%;
   background: #ffffff;
-  border: 3px solid #8b5cf6;
+  border: 3px solid var(--brand-soft);
   box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.2);
   cursor: pointer;
 }
 
-/* ── Scrollbar ────────────────────────────────────── */
+/* ═══════════════════════════════════════════════════════════════════════════
+   SCROLLBAR
+   ═══════════════════════════════════════════════════════════════════════════ */
 
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 8px;
+  height: 8px;
 }
+
 ::-webkit-scrollbar-track {
-  background: var(--cosmic-deep);
+  background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
-  background: rgba(124, 58, 237, 0.4);
+  background: rgba(124, 58, 237, 0.35);
   border-radius: 999px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(124, 58, 237, 0.6);
+  background: rgba(124, 58, 237, 0.55);
 }
 
-/* ── Section Fade-In ──────────────────────────────── */
+/* ═══════════════════════════════════════════════════════════════════════════
+   ANIMATION
+   ═══════════════════════════════════════════════════════════════════════════ */
 
-.reveal {
-  opacity: 0;
-  transform: translateY(30px);
-  transition: opacity 0.7s ease, transform 0.7s ease;
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
-.reveal.visible {
-  opacity: 1;
-  transform: translateY(0);
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-/* ── Safe Area for Mobile Bottom Nav ─────────────── */
-
-.safe-area-bottom {
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
-/* ── Scrollbar-none utility ──────────────────────── */
-
-.scrollbar-none {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
-.scrollbar-none::-webkit-scrollbar {
-  display: none;
+
+@keyframes slide-up-sheet {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: -180% 0;
+  }
+  to {
+    background-position: 180% 0;
+  }
+}
+
+.animate-marquee {
+  animation: marquee var(--marquee-duration, 40s) linear infinite;
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up var(--dur-slow) var(--ease-out) both;
+}
+
+.animate-fade-in {
+  animation: fade-in var(--dur-base) var(--ease-out) both;
+}
+
+.animate-scale-in {
+  animation: scale-in var(--dur-base) var(--ease-out) both;
+}
+
+.animate-sheet-in {
+  animation: slide-up-sheet var(--dur-slow) var(--ease-out) both;
+}
+
+/*
+ * Scroll reveal, done in CSS. `animation-timeline: view()` drives it from the
+ * scroll position with no JS and no IntersectionObserver; browsers without it
+ * simply show the content (the @supports guard never applies the hidden state).
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: fade-in-up 0.6s var(--ease-out) both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 22%;
+    }
+  }
+}
+
+/*
+ * ── Progress rail ──
+ * A flat block of colour reads as static. The gradient plus a slow travelling
+ * highlight makes the bar feel live — the campaign is still filling up — while
+ * the hue still carries the meaning (green = budget left, amber = nearly gone).
+ */
+@keyframes rail-sheen {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(220%);
+  }
+}
+
+.rail {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  transition: width 0.9s var(--ease-out);
+}
+
+.rail::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.45),
+    transparent
+  );
+  animation: rail-sheen 2.6s var(--ease-out) infinite;
+}
+
+/* No sheen once the campaign is finished — nothing is filling any more. */
+.rail-done::after {
+  content: none;
+}
+
+/*
+ * The fills carry a soft glow of their own colour. Without it an 8px bar on a
+ * dark card reads as a faint line you have to look for, rather than the number
+ * a creator is actually scanning the card for.
+ */
+.rail-green {
+  background: linear-gradient(90deg, #10b981 0%, #34d399 60%, #6ee7b7 100%);
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.45);
+}
+
+.rail-amber {
+  background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 60%, #fcd34d 100%);
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.45);
+}
+
+.rail-done {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* ── Skeletons ── */
+
+.skeleton {
+  background-color: rgba(255, 255, 255, 0.05);
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.07) 50%,
+    transparent 100%
+  );
+  background-size: 180% 100%;
+  background-repeat: no-repeat;
+  border-radius: var(--radius-md);
+  animation: shimmer 1.6s ease-in-out infinite;
 }

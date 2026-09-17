@@ -39,7 +39,7 @@ export default function LinkifiedText({ text, className }: LinkifiedTextProps) {
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer nofollow"
-                className="text-red-400 hover:text-red-300 underline underline-offset-2 break-all"
+                className="text-brand-soft hover:text-white underline underline-offset-2 break-all"
               >
                 {url}
               </a>

@@ -76,8 +76,8 @@ export default function InstagramVerificationDetailModal({
         {/* Status & date */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-white/30" />
-            <span className="text-sm text-white/40">{submittedAt}</span>
+            <Clock className="w-4 h-4 text-text-tertiary" />
+            <span className="text-sm text-text-tertiary">{submittedAt}</span>
           </div>
           <span className={`text-sm font-bold ${STATUS_COLORS[verification.manualVerificationStatus]}`}>
             {verification.manualVerificationStatus}
@@ -91,8 +91,8 @@ export default function InstagramVerificationDetailModal({
 
           <div className="flex items-start gap-3">
             <div className="flex items-center gap-2 min-w-[140px]">
-              <Instagram className="w-4 h-4 text-white/30" />
-              <span className="text-xs font-semibold text-white/40 uppercase tracking-wider">
+              <Instagram className="w-4 h-4 text-text-tertiary" />
+              <span className="text-xs font-semibold text-text-tertiary uppercase tracking-wider">
                 Instagram
               </span>
             </div>
@@ -118,7 +118,7 @@ export default function InstagramVerificationDetailModal({
             <code className="text-xl font-mono font-bold text-violet-300">
               {verification.verificationCode}
             </code>
-            <p className="text-xs text-white/40 mt-2">
+            <p className="text-xs text-text-tertiary mt-2">
               Go to the Instagram profile above, open the bio, and confirm this code is present before approving.
             </p>
           </div>
@@ -127,8 +127,8 @@ export default function InstagramVerificationDetailModal({
         {/* Admin notes */}
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
-            <StickyNote className="w-4 h-4 text-white/30" />
-            <span className="text-xs font-semibold text-white/40 uppercase tracking-wider">
+            <StickyNote className="w-4 h-4 text-text-tertiary" />
+            <span className="text-xs font-semibold text-text-tertiary uppercase tracking-wider">
               Admin Notes
             </span>
           </div>
@@ -138,15 +138,15 @@ export default function InstagramVerificationDetailModal({
             rows={3}
             placeholder="Add internal notes (optional)..."
             disabled={!isPending}
-            className="w-full rounded-xl bg-white/[0.06] border border-white/10 px-4 py-3 text-sm text-white placeholder-white/25 outline-none transition-all focus:bg-white/[0.09] focus:border-violet-500/50 focus:ring-2 focus:ring-violet-500/20 resize-y min-h-[60px] disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full rounded-xl bg-white/[0.06] border border-white/10 px-4 py-3 text-sm text-white placeholder:text-text-tertiary outline-none transition-all focus:bg-white/[0.09] focus:border-violet-500/50 focus:ring-2 focus:ring-violet-500/20 resize-y min-h-[60px] disabled:opacity-50 disabled:cursor-not-allowed"
           />
         </div>
 
         {/* Show existing admin notes when already reviewed */}
         {!isPending && verification.adminNotes && (
           <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] px-4 py-3">
-            <p className="text-xs font-semibold text-white/40 uppercase tracking-wider mb-1">Admin Notes</p>
-            <p className="text-sm text-white/70">{verification.adminNotes}</p>
+            <p className="text-xs font-semibold text-text-tertiary uppercase tracking-wider mb-1">Admin Notes</p>
+            <p className="text-sm text-text-secondary">{verification.adminNotes}</p>
           </div>
         )}
 
@@ -202,12 +202,12 @@ function DetailItem({
   return (
     <div className="flex items-start gap-3">
       <div className="flex items-center gap-2 min-w-[140px]">
-        <Icon className="w-4 h-4 text-white/30" />
-        <span className="text-xs font-semibold text-white/40 uppercase tracking-wider">
+        <Icon className="w-4 h-4 text-text-tertiary" />
+        <span className="text-xs font-semibold text-text-tertiary uppercase tracking-wider">
           {label}
         </span>
       </div>
-      <span className="text-sm text-white/80">{value}</span>
+      <span className="text-sm text-text-primary">{value}</span>
     </div>
   );
 }

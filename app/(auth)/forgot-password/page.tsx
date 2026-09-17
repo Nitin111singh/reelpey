@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { z } from "zod";
-import { forgotPasswordSchema } from "@/types/auth";
-import { Film, Loader2, ArrowLeft, ArrowRight, Mail, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
+import AuthShell, { AuthError, AuthSubmit } from "@/components/auth/AuthShell";
+import Field from "@/components/ui/Field";
+import { validateEmailOnly } from "@/lib/client-validation";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -16,13 +17,10 @@ export default function ForgotPasswordPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setServerError(null);
-    setError(null);
 
-    const result = forgotPasswordSchema.safeParse({ email });
-    if (!result.success) {
-      setError(result.error.issues[0].message);
-      return;
-    }
+    const emailError = validateEmailOnly(email);
+    setError(emailError ?? null);
+    if (emailError) return;
 
     setIsLoading(true);
     try {
@@ -50,132 +48,80 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <main className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[var(--background)]">
-      {/* Aurora orbs */}
-      <div className="aurora-orb aurora-orb-1" />
-      <div className="aurora-orb aurora-orb-2" />
-      <div className="aurora-orb aurora-orb-3" />
-
-      {/* Grid */}
-      <div
-        className="absolute inset-0 opacity-[0.025]"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)",
-          backgroundSize: "60px 60px",
-        }}
-      />
-
-      <div className="relative z-10 w-full max-w-md px-6 py-12 animate-fade-in-up">
-        {/* Logo */}
-        <div className="flex flex-col items-center mb-8">
-          <div className="flex items-center gap-2 mb-6">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cosmic-violet to-cosmic-cyan flex items-center justify-center shadow-lg shadow-cosmic-violet/30">
-              <Film className="w-5 h-5 text-white" />
-            </div>
-            <span className="text-xl font-extrabold tracking-wide text-white">
-              REELPEY
-            </span>
+    <AuthShell
+      title={
+        isSubmitted ? (
+          <>
+            Check your <span className="gradient-text">inbox.</span>
+          </>
+        ) : (
+          <>
+            Reset your <span className="gradient-text">password.</span>
+          </>
+        )
+      }
+      subtitle={
+        isSubmitted
+          ? undefined
+          : "Enter your email and we'll send you a reset link."
+      }
+      footer={
+        <Link
+          href="/login"
+          className="flex items-center justify-center gap-1.5 text-xs text-brand-soft transition-colors hover:text-white"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          Back to login
+        </Link>
+      }
+    >
+      {isSubmitted ? (
+        <div className="space-y-4 text-center">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-emerald-500/20 bg-emerald-500/10">
+            <CheckCircle2 className="h-8 w-8 text-success" aria-hidden="true" />
           </div>
-
-          <h1 className="text-4xl font-extrabold text-white text-center leading-tight">
-            {isSubmitted ? (
-              <>
-                Check your <span className="gradient-text">inbox.</span>
-              </>
-            ) : (
-              <>
-                Reset your <span className="gradient-text">password.</span>
-              </>
-            )}
-          </h1>
-          {!isSubmitted && (
-            <p className="mt-3 text-white/50 text-sm text-center">
-              Enter your email and we&apos;ll send you a reset link.
-            </p>
-          )}
+          <p className="text-sm leading-relaxed text-text-secondary">
+            If an account exists with{" "}
+            <span className="font-medium text-text-primary">{email}</span>,
+            you&apos;ll receive a reset link shortly.
+          </p>
+          <p className="text-xs text-text-tertiary">
+            Check your spam folder if you don&apos;t see it.
+          </p>
         </div>
+      ) : (
+        <div className="space-y-5">
+          {serverError && <AuthError>{serverError}</AuthError>}
 
-        <div className="glass rounded-2xl p-8 space-y-5">
-          {!isSubmitted ? (
-            <>
-              {serverError && (
-                <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
-                  {serverError}
-                </div>
+          <form onSubmit={handleSubmit} noValidate className="space-y-5">
+            <Field label="Email address" error={error ?? undefined}>
+              {(props, inputClassName) => (
+                <input
+                  className={inputClassName}
+                  {...props}
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (error) setError(null);
+                  }}
+                  placeholder="you@example.com"
+                />
               )}
+            </Field>
 
-              <form onSubmit={handleSubmit} noValidate className="space-y-5">
-                <div className="space-y-1.5">
-                  <label
-                    className="text-sm font-medium text-white/70"
-                    htmlFor="email"
-                  >
-                    Email address
-                  </label>
-                  <input
-                    id="email"
-                    type="email"
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      if (error) setError(null);
-                    }}
-                    placeholder="you@example.com"
-                    className={`w-full rounded-xl bg-white/[0.07] border px-4 py-3 text-sm text-white placeholder-white/30 outline-none transition-all focus:bg-white/[0.1] focus:border-cosmic-violet/60 focus:ring-2 focus:ring-cosmic-violet/20 ${
-                      error ? "border-red-500/50" : "border-white/10"
-                    }`}
-                  />
-                  {error && (
-                    <p className="text-xs text-red-400 mt-1">{error}</p>
-                  )}
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  className="group w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cosmic-violet to-cosmic-blue px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-cosmic-violet/20 transition-all hover:shadow-xl hover:shadow-cosmic-violet/30 hover:scale-[1.01] disabled:opacity-60 disabled:cursor-not-allowed disabled:scale-100 mt-2"
-                >
-                  {isLoading ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <>
-                      Send Reset Link
-                      <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                    </>
-                  )}
-                </button>
-              </form>
-            </>
-          ) : (
-            <div className="text-center space-y-4">
-              <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto">
-                <CheckCircle2 className="w-8 h-8 text-emerald-400" />
-              </div>
-              <p className="text-sm text-white/50 leading-relaxed">
-                If an account exists with{" "}
-                <span className="text-white/80 font-medium">{email}</span>,
-                you&apos;ll receive a reset link shortly.
-              </p>
-              <p className="text-xs text-white/25">
-                Check your spam folder if you don&apos;t see it.
-              </p>
-            </div>
-          )}
+            <AuthSubmit isLoading={isLoading} loadingLabel="Sending…">
+              Send Reset Link
+              <ArrowRight
+                className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </AuthSubmit>
+          </form>
         </div>
-
-        {/* Footer */}
-        <p className="mt-6 text-center text-xs text-white/30">
-          <Link
-            href="/login"
-            className="flex items-center justify-center gap-1.5 text-cosmic-purple hover:text-white transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Back to login
-          </Link>
-        </p>
-      </div>
-    </main>
+      )}
+    </AuthShell>
   );
 }

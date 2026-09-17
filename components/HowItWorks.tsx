@@ -1,118 +1,72 @@
-"use client";
-
-import { useEffect, useRef } from "react";
-import { Link2, Upload, IndianRupee } from "lucide-react";
+import { IndianRupee, Link2, Upload } from "lucide-react";
 import Link from "next/link";
 
-const steps = [
+const STEPS = [
   {
-    icon: Link2,
-    title: "Link Account",
+    Icon: Link2,
+    title: "Link your account",
     description:
-      "Connect your social profiles to verify ownership of your content channels.",
-    gradient: "from-cosmic-violet to-cosmic-purple",
+      "Connect your social profiles once to verify ownership of your channels.",
   },
   {
-    icon: Upload,
-    title: "Submit Content",
+    Icon: Upload,
+    title: "Submit content",
     description:
-      "Create and post content, then submit your link to start tracking views automatically.",
-    gradient: "from-cosmic-purple to-cosmic-blue",
+      "Post as usual, then submit the link. Views are tracked automatically.",
   },
   {
-    icon: IndianRupee,
-    title: "Get Paid",
+    Icon: IndianRupee,
+    title: "Get paid",
     description:
-      "Earn automatically for every verified view your content generates. Cash out anytime.",
-    gradient: "from-cosmic-blue to-cosmic-cyan",
+      "Earn on every verified view, with payouts inside 48 hours of approval.",
   },
-];
+] as const;
 
+/**
+ * Server Component — the scroll reveal is pure CSS (`.reveal` in globals.css),
+ * so this section ships no JavaScript.
+ */
 export default function HowItWorks() {
-  const sectionRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("visible");
-          }
-        });
-      },
-      { threshold: 0.15 }
-    );
-
-    const reveals = sectionRef.current?.querySelectorAll(".reveal");
-    reveals?.forEach((el) => observer.observe(el));
-
-    return () => observer.disconnect();
-  }, []);
-
   return (
     <section
       id="how-it-works"
-      ref={sectionRef}
-      className="relative py-24 sm:py-32 overflow-hidden"
+      className="border-t border-line bg-surface-1/40 py-20 sm:py-28"
     >
-      {/* Background accent */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-cosmic-violet/[0.03] to-transparent" />
-
-      <div className="relative mx-auto max-w-5xl px-6">
-        {/* Section Header */}
-        <div className="text-center mb-16 reveal">
-          <h2 className="text-3xl font-extrabold text-white sm:text-4xl lg:text-5xl">
-            How <span className="gradient-text">Reelpey</span> Works
+      <div className="container-page">
+        <header className="reveal mb-14 max-w-2xl sm:mb-16">
+          <p className="eyebrow">How it works</p>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            Three steps to your first payout
           </h2>
-          <p className="mt-4 text-lg text-white/40 max-w-xl mx-auto">
-            The easiest way to get paid for your content. Three simple steps.
-          </p>
-        </div>
+        </header>
 
-        {/* Steps */}
-        <div className="relative grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-6">
-          {/* Connecting Line (desktop) */}
-          <div className="hidden md:block absolute top-16 left-[16.67%] right-[16.67%] h-px bg-gradient-to-r from-cosmic-violet/40 via-cosmic-blue/40 to-cosmic-cyan/40" />
-
-          {steps.map((step, index) => {
-            const Icon = step.icon;
-            return (
-              <div
-                key={index}
-                className="reveal relative flex flex-col items-center text-center"
-                style={{ transitionDelay: `${index * 150}ms` }}
-              >
-                {/* Step Number */}
-                <div className="absolute -top-2 -right-2 flex h-7 w-7 items-center justify-center rounded-full bg-cosmic-deep border border-white/10 text-xs font-bold text-white/50 md:top-0 md:right-auto md:left-auto">
-                  {index + 1}
-                </div>
-
-                {/* Icon */}
-                <div
-                  className={`flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br ${step.gradient} shadow-lg mb-6`}
-                >
-                  <Icon className="h-7 w-7 text-white" />
-                </div>
-
-                {/* Text */}
-                <h3 className="text-xl font-bold text-white mb-2">
-                  {step.title}
-                </h3>
-                <p className="text-sm leading-relaxed text-white/40 max-w-xs">
-                  {step.description}
-                </p>
+        <ol className="grid grid-cols-1 gap-10 sm:grid-cols-3 sm:gap-8">
+          {STEPS.map(({ Icon, title, description }, index) => (
+            <li key={title} className="reveal group">
+              {/* Rule + number, so the sequence reads without a drawn connector. */}
+              <div className="flex items-center gap-3 border-t border-line-strong pt-5">
+                <span className="card-icon h-9 w-9">
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <span className="text-xs font-semibold tabular-nums text-text-tertiary">
+                  Step {index + 1}
+                </span>
               </div>
-            );
-          })}
-        </div>
 
-        {/* CTA */}
-        <div className="mt-16 text-center reveal">
+              <h3 className="mt-5 text-lg font-semibold text-white">{title}</h3>
+              <p className="mt-2 max-w-xs text-sm leading-relaxed text-text-secondary">
+                {description}
+              </p>
+            </li>
+          ))}
+        </ol>
+
+        <div className="reveal mt-14">
           <Link
             href="/login"
-            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cosmic-violet to-cosmic-cyan px-8 py-4 text-base font-semibold text-white shadow-xl shadow-cosmic-violet/20 transition-all hover:shadow-2xl hover:shadow-cosmic-violet/30 hover:scale-[1.02]"
+            className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-brand px-7 text-sm font-semibold text-white transition-colors hover:bg-brand-strong sm:w-auto"
           >
-            Start Earning Now
+            Start earning now
           </Link>
         </div>
       </div>

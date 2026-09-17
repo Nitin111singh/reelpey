@@ -40,10 +40,10 @@ export default function CampaignRequestRow({
       </div>
 
       {/* Title */}
-      <p className="text-sm text-white/60 truncate">{request.title}</p>
+      <p className="text-sm text-text-secondary truncate">{request.title}</p>
 
       {/* Phone */}
-      <p className="text-sm text-white/45 truncate">
+      <p className="text-sm text-text-secondary truncate">
         {request.phoneNumber || "—"}
       </p>
 

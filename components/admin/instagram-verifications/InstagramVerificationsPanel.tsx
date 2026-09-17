@@ -64,9 +64,9 @@ export default function InstagramVerificationsPanel() {
         <div>
           <h1 className="text-3xl font-extrabold text-white tracking-tight">
             Instagram Verifications
-            <span className="ml-3 text-base font-normal text-white/30">({total})</span>
+            <span className="ml-3 text-base font-normal text-text-tertiary">({total})</span>
           </h1>
-          <p className="mt-1 text-sm text-white/40">
+          <p className="mt-1 text-sm text-text-tertiary">
             Review manual verification requests — check the code in the user&apos;s Instagram bio before approving
           </p>
         </div>
@@ -74,7 +74,7 @@ export default function InstagramVerificationsPanel() {
 
       {/* Status filter */}
       <div className="flex items-center gap-1 bg-white/[0.04] border border-white/[0.06] rounded-xl p-1 w-fit mb-6">
-        <Filter className="w-4 h-4 text-white/30 ml-2 mr-1" />
+        <Filter className="w-4 h-4 text-text-tertiary ml-2 mr-1" />
         {STATUS_TABS.map((tab) => (
           <button
             key={tab.value}
@@ -82,7 +82,7 @@ export default function InstagramVerificationsPanel() {
             className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
               statusFilter === tab.value
                 ? "bg-violet-600 text-white shadow-sm shadow-violet-600/30"
-                : "text-white/45 hover:text-white hover:bg-white/5"
+                : "text-text-secondary hover:text-white hover:bg-white/5"
             }`}
           >
             {tab.label}
@@ -108,7 +108,7 @@ export default function InstagramVerificationsPanel() {
       ) : (
         <div className="bg-[#0f0d24] border border-white/[0.06] rounded-2xl overflow-hidden">
           {/* Column headers */}
-          <div className="grid grid-cols-[2fr_2fr_1.5fr_1fr_1fr] gap-4 px-6 py-3 border-b border-white/5 text-xs font-semibold text-white/30 uppercase tracking-wider">
+          <div className="grid grid-cols-[2fr_2fr_1.5fr_1fr_1fr] gap-4 px-6 py-3 border-b border-line text-xs font-semibold text-text-tertiary uppercase tracking-wider">
             <span>Instagram Account</span>
             <span>Creator</span>
             <span>Code</span>

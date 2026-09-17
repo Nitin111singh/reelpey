@@ -1,7 +1,64 @@
 import type { NextConfig } from "next";
 
+/**
+ * Remote hosts we render campaign imagery from. Campaign images are uploaded to
+ * Cloudflare R2 and served from R2_PUBLIC_URL, so that origin has to be allowed
+ * before <Image> will optimize them.
+ */
+const r2Host = (() => {
+  try {
+    return process.env.R2_PUBLIC_URL
+      ? new URL(process.env.R2_PUBLIC_URL).hostname
+      : null;
+  } catch {
+    return null;
+  }
+})();
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  poweredByHeader: false,
+
+  images: {
+    // AVIF first, WebP fallback — both are far smaller than the source PNG/JPEG.
+    formats: ["image/avif", "image/webp"],
+    // Our largest rendered image is the campaign hero (max ~1024px wide), so we
+    // don't need to keep generating 2048/3840 variants nobody requests.
+    deviceSizes: [360, 414, 640, 750, 828, 1080, 1200, 1920],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
+    remotePatterns: r2Host
+      ? [{ protocol: "https", hostname: r2Host }]
+      : [{ protocol: "https", hostname: "**.r2.dev" }],
+  },
+
+  experimental: {
+    // Rewrites `import { X } from "lucide-react"` into per-icon deep imports so
+    // a page that uses 4 icons doesn't pull the whole icon set into its chunk.
+    optimizePackageImports: ["lucide-react"],
+  },
+
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        ],
+      },
+      {
+        // Fingerprinted build output is safe to cache forever.
+        source: "/_next/static/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

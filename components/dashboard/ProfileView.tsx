@@ -33,9 +33,12 @@ export default function ProfileView({
 }: ProfileViewProps) {
   return (
     <div className="max-w-5xl mx-auto p-4 sm:p-6 md:p-8 space-y-4 sm:space-y-6">
-      <h1 className="text-xl sm:text-2xl font-bold text-red-500 mb-4 sm:mb-6">
-        Profile
-      </h1>
+      <header className="mb-2">
+        <h1 className="text-2xl font-bold tracking-tight text-white">Profile</h1>
+        <p className="mt-1 text-sm text-text-tertiary">
+          Your account, connected channels and payout details.
+        </p>
+      </header>
 
       <UserHeaderCard user={user} />
 

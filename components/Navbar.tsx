@@ -2,179 +2,250 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import DiscordIcon from "@/components/icons/DiscordIcon";
 import InstagramIcon from "@/components/icons/InstagramIcon";
 import { CONTACT_EMAIL, CONTACT_LINKS } from "@/config/contact";
 
+const NAV_LINKS = [
+  { label: "How It Works", href: "/#how-it-works" },
+  { label: "For Brands", href: "/#for-brands" },
+  { label: "Launch Campaign", href: "/#campaign-request" },
+] as const;
+
+const SOCIALS = [
+  {
+    label: "Instagram",
+    href: CONTACT_LINKS.instagram,
+    Icon: InstagramIcon,
+    hover: "hover:border-cosmic-pink/40 hover:text-cosmic-pink",
+  },
+  {
+    label: "Discord",
+    href: CONTACT_LINKS.discord,
+    Icon: DiscordIcon,
+    hover: "hover:border-cosmic-blue/40 hover:text-cosmic-blue",
+  },
+] as const;
+
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
+  /*
+   * Scroll listener. Two details matter for smoothness:
+   *  - `passive` so the browser never waits on us before scrolling.
+   *  - the state is a boolean and we only set it when it actually flips, so a
+   *    long scroll causes two renders, not two thousand.
+   */
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    let frame = 0;
+
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        setScrolled((prev) => {
+          const next = window.scrollY > 16;
+          return prev === next ? prev : next;
+        });
+      });
+    };
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, []);
 
+  // Escape closes the mobile menu and returns focus to the toggle, and the
+  // page behind it can't scroll while it's open.
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileOpen]);
+
+  const close = () => setMobileOpen(false);
+
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        scrolled ? "glass py-3 shadow-lg shadow-black/20" : "bg-transparent py-5"
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,padding] duration-300 ${
+        scrolled
+          ? "glass py-2.5 shadow-[var(--shadow-md)]"
+          : "bg-transparent py-4"
       }`}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6">
+      <nav
+        aria-label="Main"
+        className="container-page flex items-center justify-between gap-4"
+      >
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="relative h-9 w-9 rounded-xl overflow-hidden ring-1 ring-white/10 group-hover:ring-cosmic-violet/40 transition-all shadow-lg shadow-black/30">
-            <Image
-              src="/reelpeyy.png"
-              alt="Reelpey"
-              fill
-              className="object-cover"
-              priority
-            />
-          </div>
-          <span className="text-xl font-bold tracking-tight text-white">
-            Reel<span className="gradient-text">pey</span>
+        <Link
+          href="/"
+          className="group flex shrink-0 items-center gap-2.5 rounded-lg"
+          aria-label="Reelpey home"
+        >
+          <Image
+            src="/logo.png"
+            alt=""
+            width={36}
+            height={36}
+            // Small, above the fold, and the only image in the header — but not
+            // the LCP element (the hero headline is), so no `priority`.
+            className="h-9 w-9 rounded-xl object-cover ring-1 ring-white/10 transition-shadow group-hover:ring-brand/40"
+          />
+          <span className="text-lg font-bold tracking-tight text-white sm:text-xl">
+            Reelpey
           </span>
         </Link>
 
-        {/* Desktop Links */}
-        {/* Desktop nav switches in at lg, not md — with the platform icons the
-            full row no longer fits a 768px tablet, which gets the mobile menu. */}
-        <div className="hidden items-center gap-8 lg:flex">
-          <Link href="#campaigns" className="text-sm font-medium text-white/60 transition-colors hover:text-white">
-            Campaigns
-          </Link>
-          <Link href="#how-it-works" className="text-sm font-medium text-white/60 transition-colors hover:text-white">
-            How It Works
-          </Link>
-          <Link href="#" className="text-sm font-medium text-white/60 transition-colors hover:text-white">
-            Creators
-          </Link>
+        {/*
+          Desktop nav switches in at lg, not md: with the social icons the full
+          row doesn't fit a 768px tablet, which gets the mobile menu instead.
+        */}
+        <div className="hidden items-center gap-7 lg:flex">
+          {NAV_LINKS.map(({ label, href }) => (
+            <Link
+              key={label}
+              href={href}
+              className="rounded text-sm font-medium text-text-secondary transition-colors hover:text-text-primary"
+            >
+              {label}
+            </Link>
+          ))}
           <a
             href={`mailto:${CONTACT_EMAIL}`}
-            className="text-sm font-medium text-white/60 transition-colors hover:text-white"
+            className="rounded text-sm font-medium text-text-secondary transition-colors hover:text-text-primary"
           >
             Contact
           </a>
-
-          {/* Platform links — mirrors what the mobile menu offers */}
-          <span className="h-4 w-px bg-white/10" aria-hidden="true" />
-          <div className="flex items-center gap-2">
-            <a
-              href={CONTACT_LINKS.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Reelpey on Instagram"
-              title="Instagram"
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 text-white/60 transition-all hover:border-cosmic-pink/40 hover:text-cosmic-pink"
-            >
-              <InstagramIcon className="h-4 w-4" />
-            </a>
-            <a
-              href={CONTACT_LINKS.discord}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Reelpey on Discord"
-              title="Discord"
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 text-white/60 transition-all hover:border-cosmic-blue/40 hover:text-cosmic-blue"
-            >
-              <DiscordIcon className="h-4 w-4" />
-            </a>
-          </div>
         </div>
 
-        {/* Desktop CTAs */}
         <div className="hidden items-center gap-3 lg:flex">
-          <a
-            href="#campaign-request"
-            className="rounded-full border border-white/10 px-5 py-2.5 text-sm font-medium text-white/80 transition-all hover:border-cosmic-violet/50 hover:text-white hover:shadow-lg hover:shadow-cosmic-violet/10"
-          >
-            Launch Campaign
-          </a>
+          <div className="flex items-center gap-2">
+            {SOCIALS.map(({ label, href, Icon, hover }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Reelpey on ${label}`}
+                className={`flex h-9 w-9 items-center justify-center rounded-full border border-line text-text-secondary transition-colors ${hover}`}
+              >
+                <Icon className="h-4 w-4" />
+              </a>
+            ))}
+          </div>
+
+          <span className="h-5 w-px bg-line" aria-hidden="true" />
+
           <Link
             href="/login"
-            className="rounded-full bg-gradient-to-r from-cosmic-violet to-cosmic-cyan px-5 py-2.5 text-sm font-semibold text-white transition-all hover:opacity-90 hover:shadow-lg hover:shadow-cosmic-violet/25"
+            className="inline-flex h-10 items-center rounded-lg bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-strong"
           >
             Join as Creator
           </Link>
         </div>
 
-        {/* Mobile Toggle */}
+        {/* Mobile toggle — 44px target */}
         <button
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="text-white/80 lg:hidden"
-          aria-label="Toggle menu"
+          ref={toggleRef}
+          type="button"
+          onClick={() => setMobileOpen((v) => !v)}
+          className="-mr-2 flex h-11 w-11 items-center justify-center rounded-xl text-text-primary transition-colors hover:bg-white/5 lg:hidden"
+          aria-label={mobileOpen ? "Close menu" : "Open menu"}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-menu"
         >
-          {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          {mobileOpen ? (
+            <X className="h-6 w-6" />
+          ) : (
+            <Menu className="h-6 w-6" />
+          )}
         </button>
-      </div>
+      </nav>
 
-      {/* Mobile Menu */}
+      {/* Mobile menu */}
       {mobileOpen && (
-        <div className="glass mt-2 mx-4 rounded-2xl p-6 lg:hidden animate-fade-in-up">
-          <div className="flex flex-col gap-4">
-            <a href="#campaigns" className="text-sm font-medium text-white/70 hover:text-white transition-colors" onClick={() => setMobileOpen(false)}>
-              Campaigns
-            </a>
-            <a href="#how-it-works" className="text-sm font-medium text-white/70 hover:text-white transition-colors" onClick={() => setMobileOpen(false)}>
-              How It Works
-            </a>
-            <a href="#" className="text-sm font-medium text-white/70 hover:text-white transition-colors" onClick={() => setMobileOpen(false)}>
-              Creators
-            </a>
-            <hr className="border-white/10" />
-            <a
-              href="#campaign-request"
-              className="rounded-full border border-white/10 px-5 py-2.5 text-center text-sm font-medium text-white/80 transition-all hover:border-cosmic-violet/50 hover:text-white"
-              onClick={() => setMobileOpen(false)}
-            >
-              Launch Campaign
-            </a>
+        <>
+          {/* Tap anywhere outside to dismiss. */}
+          <div
+            className="fixed inset-0 top-0 -z-10 bg-black/50 lg:hidden"
+            onClick={close}
+            aria-hidden="true"
+          />
+          <div
+            id="mobile-menu"
+            className="glass mx-4 mt-2 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-2xl p-5 animate-fade-in-up lg:hidden"
+          >
+            <ul className="flex flex-col">
+              {NAV_LINKS.map(({ label, href }) => (
+                <li key={label}>
+                  <Link
+                    href={href}
+                    onClick={close}
+                    className="flex min-h-11 items-center rounded-lg px-1 text-[15px] font-medium text-text-secondary transition-colors hover:text-text-primary"
+                  >
+                    {label}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <a
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  onClick={close}
+                  className="flex min-h-11 items-center rounded-lg px-1 text-[15px] font-medium text-text-secondary transition-colors hover:text-text-primary"
+                >
+                  Contact
+                </a>
+              </li>
+            </ul>
+
             <Link
               href="/login"
-              className="rounded-full bg-gradient-to-r from-cosmic-violet to-cosmic-cyan px-5 py-2.5 text-center text-sm font-semibold text-white transition-all hover:opacity-90"
-              onClick={() => setMobileOpen(false)}
+              onClick={close}
+              className="mt-4 flex h-12 w-full items-center justify-center rounded-lg bg-brand text-sm font-semibold text-white transition-colors hover:bg-brand-strong"
             >
               Join as Creator
             </Link>
 
-            <hr className="border-white/10" />
-            <div className="flex items-center gap-3">
-              <a
-                href={CONTACT_LINKS.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Reelpey on Instagram"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-white/60 transition-all hover:border-cosmic-pink/40 hover:text-cosmic-pink"
-                onClick={() => setMobileOpen(false)}
-              >
-                <InstagramIcon className="h-[18px] w-[18px]" />
-              </a>
-              <a
-                href={CONTACT_LINKS.discord}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Reelpey on Discord"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-white/60 transition-all hover:border-cosmic-blue/40 hover:text-cosmic-blue"
-                onClick={() => setMobileOpen(false)}
-              >
-                <DiscordIcon className="h-[18px] w-[18px]" />
-              </a>
-              <a
-                href={`mailto:${CONTACT_EMAIL}`}
-                className="text-sm font-medium text-white/60 transition-colors hover:text-white"
-                onClick={() => setMobileOpen(false)}
-              >
-                Contact Us
-              </a>
+            <div className="mt-5 flex items-center gap-3 border-t border-line pt-4">
+              {SOCIALS.map(({ label, href, Icon, hover }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Reelpey on ${label}`}
+                  onClick={close}
+                  className={`flex h-11 w-11 items-center justify-center rounded-full border border-line text-text-secondary transition-colors ${hover}`}
+                >
+                  <Icon className="h-[18px] w-[18px]" />
+                </a>
+              ))}
             </div>
           </div>
-        </div>
+        </>
       )}
-    </nav>
+    </header>
   );
 }

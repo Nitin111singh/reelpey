@@ -1,86 +1,67 @@
-import AnimatedCounter from "./AnimatedCounter";
-import CampaignRequestForm from "./CampaignRequestForm";
-import { Sparkles } from "lucide-react";
+import CampaignRequestForm from "@/components/CampaignRequestForm";
+
+const STEPS = [
+  {
+    title: "Send your brief",
+    desc: "One minute of detail is enough for us to understand what you need.",
+  },
+  {
+    title: "Get onboarded",
+    desc: "We review it and come back with rates, creators and a launch date.",
+  },
+  {
+    title: "Go live",
+    desc: "Your campaign starts, and you only pay for verified results.",
+  },
+] as const;
 
 export default function CampaignRequestSection() {
   return (
     <section
       id="campaign-request"
-      className="relative py-24 overflow-hidden"
+      className="border-t border-line py-20 sm:py-28"
     >
-      {/* Subtle background glow */}
-      <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-violet-600/10 blur-[120px] pointer-events-none" />
-      <div className="absolute top-1/3 right-1/4 w-[400px] h-[400px] rounded-full bg-cyan-500/8 blur-[100px] pointer-events-none" />
-
-      <div className="relative z-10 mx-auto max-w-6xl px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
-          {/* ── Left column: Info ── */}
-          <div className="lg:sticky lg:top-32">
-            {/* Badge */}
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-sm font-medium text-emerald-400">
-              <Sparkles className="h-3.5 w-3.5" />
-              <AnimatedCounter
-                target={123368726519}
-                duration={2500}
-                suffix=" views generated so far!"
-                className="tabular-nums"
-              />
-            </div>
-
-            {/* Headline */}
-            <h2 className="text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
-              Start your first campaign{" "}
-              <span className="gradient-text">within hours.</span>
+      <div className="container-page">
+        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[1fr_minmax(0,28rem)] lg:gap-20">
+          {/* Left: the pitch. */}
+          <div className="lg:sticky lg:top-28">
+            <p className="eyebrow">Get started</p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              Start your first campaign within hours
             </h2>
+            <p className="mt-4 max-w-md text-base leading-relaxed text-text-secondary">
+              Tell us what you&apos;re promoting and we&apos;ll match you with
+              creators in your niche.
+            </p>
 
-            {/* Steps */}
-            <div className="mt-10 space-y-8">
-              <StepItem
-                number={1}
-                title="Fill out the form"
-                desc="Takes 1 minute and gives us everything we need to understand your goals."
-              />
-              <StepItem
-                number={2}
-                title="Get onboarded"
-                desc="Our team reviews your brief and reaches out with clear next steps to set up your campaign."
-              />
-              <StepItem
-                number={3}
-                title="Go live"
-                desc="Your campaign launches immediately after and you only pay for verified results."
-              />
-            </div>
+            <ol className="mt-10 space-y-6 border-l border-line pl-6">
+              {STEPS.map(({ title, desc }, index) => (
+                <li key={title} className="relative">
+                  {/* Marker sits on the rule, replacing a gradient number chip. */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute -left-[26px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-surface-0 bg-brand"
+                  />
+                  <h3 className="text-[15px] font-semibold text-white">
+                    <span className="mr-2 tabular-nums text-text-tertiary">
+                      {index + 1}.
+                    </span>
+                    {title}
+                  </h3>
+                  <p className="mt-1 max-w-sm text-sm leading-relaxed text-text-secondary">
+                    {desc}
+                  </p>
+                </li>
+              ))}
+            </ol>
           </div>
 
-          {/* ── Right column: Form ── */}
-          <div className="bg-[#0f0d24]/80 backdrop-blur-xl border border-white/[0.08] rounded-2xl p-8 shadow-2xl shadow-violet-500/5">
+          {/* Right: the form. */}
+          <div className="card p-6 sm:p-8">
             <CampaignRequestForm />
           </div>
         </div>
       </div>
     </section>
-  );
-}
-
-function StepItem({
-  number,
-  title,
-  desc,
-}: {
-  number: number;
-  title: string;
-  desc: string;
-}) {
-  return (
-    <div className="flex gap-4">
-      <div className="flex-shrink-0 w-9 h-9 rounded-full bg-gradient-to-br from-violet-500 to-cyan-500 flex items-center justify-center text-sm font-bold text-white shadow-lg shadow-violet-500/20">
-        {number}
-      </div>
-      <div>
-        <h3 className="text-base font-semibold text-white">{title}</h3>
-        <p className="mt-1 text-sm text-white/45 leading-relaxed">{desc}</p>
-      </div>
-    </div>
   );
 }

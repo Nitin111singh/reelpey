@@ -6,7 +6,6 @@ import { z } from "zod";
 
 // ── Instagram URL/Username Input ───────────────────────────
 
-const instagramUsernameRegex = /^[a-zA-Z0-9._]{1,30}$/;
 
 export const initiateVerificationSchema = z.object({
   input: z

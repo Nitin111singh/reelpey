@@ -2,20 +2,31 @@
 
 import { useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
+import Link from "next/link";
+import {
+  ClipboardList,
+  Film,
+  Instagram,
+  LogOut,
+  Megaphone,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { Film, Megaphone, Users, ClipboardList, LogOut, ShieldCheck, Instagram } from "lucide-react";
 import SidebarBtn from "@/components/admin/SidebarBtn";
 import Modal from "@/components/admin/Modal";
-import Link from "next/link";
 
 /**
  * Shared admin dashboard layout.
- * Renders the persistent sidebar; child routes render in the main content area.
+ *
+ * Desktop gets a fixed icon rail; phones get a bottom bar instead, because a
+ * permanent 72px left rail leaves too little room on a 360px screen.
  *
  * Routes:
- *  /admin/dashboard                          → Campaigns
- *  /admin/dashboard/users                    → Users
- *  /admin/dashboard/campaigns/[id]/submissions → Submissions
+ *  /admin/dashboard                            → Campaigns
+ *  /admin/dashboard/users                      → Users
+ *  /admin/dashboard/campaign-requests          → Requests
+ *  /admin/dashboard/instagram-verifications    → Instagram verifications
  */
 export default function AdminDashboardLayout({
   children,
@@ -28,96 +39,142 @@ export default function AdminDashboardLayout({
   const [isLogoutOpen, setIsLogoutOpen] = useState(false);
 
   const isUsersActive = pathname.startsWith("/admin/dashboard/users");
-  const isRequestsActive = pathname.startsWith("/admin/dashboard/campaign-requests");
-  const isIgVerificationsActive = pathname.startsWith("/admin/dashboard/instagram-verifications");
-  const isCampaignsActive = !isUsersActive && !isRequestsActive && !isIgVerificationsActive;
+  const isRequestsActive = pathname.startsWith(
+    "/admin/dashboard/campaign-requests"
+  );
+  const isIgVerificationsActive = pathname.startsWith(
+    "/admin/dashboard/instagram-verifications"
+  );
+  const isCampaignsActive =
+    !isUsersActive && !isRequestsActive && !isIgVerificationsActive;
+
+  const navItems = [
+    {
+      icon: Megaphone,
+      label: "Campaigns",
+      active: isCampaignsActive,
+      href: "/admin/dashboard",
+    },
+    {
+      icon: Users,
+      label: "Users",
+      active: isUsersActive,
+      href: "/admin/dashboard/users",
+    },
+    {
+      icon: ClipboardList,
+      label: "Requests",
+      active: isRequestsActive,
+      href: "/admin/dashboard/campaign-requests",
+    },
+    {
+      icon: Instagram,
+      label: "Instagram Verifications",
+      active: isIgVerificationsActive,
+      href: "/admin/dashboard/instagram-verifications",
+    },
+  ];
 
   return (
-    <div className="flex h-dvh bg-[#060510] text-white overflow-hidden">
-      {/* ── Sidebar ── */}
-      <aside className="w-[72px] bg-[#0c0a1e] border-r border-white/5 flex flex-col items-center py-6 shrink-0 z-20 overflow-y-auto">
-        {/* Logo */}
-        <div className="mb-8">
-          <Link href="/">
-            <div className="w-10 h-10 rounded-xl bg-linear-to-br from-violet-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-violet-500/30 cursor-pointer">
-              <Film className="w-5 h-5 text-white" />
-            </div>
-          </Link>
-        </div>
+    <div className="flex h-dvh overflow-hidden bg-surface-0 text-white">
+      {/* ── Sidebar rail (md and up) ── */}
+      <aside className="z-20 hidden w-[72px] shrink-0 flex-col items-center overflow-y-auto border-r border-line bg-surface-1 py-6 md:flex">
+        <Link href="/" className="mb-8" aria-label="Reelpey home">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-accent">
+            <Film className="h-5 w-5 text-white" aria-hidden="true" />
+          </span>
+        </Link>
 
-        {/* Nav */}
-        <nav className="flex-1 flex flex-col gap-3 w-full items-center">
-          <SidebarBtn
-            icon={Megaphone}
-            label="Campaigns"
-            active={isCampaignsActive}
-            onClick={() => router.push("/admin/dashboard")}
-          />
-          <SidebarBtn
-            icon={Users}
-            label="Users"
-            active={isUsersActive}
-            onClick={() => router.push("/admin/dashboard/users")}
-          />
-          <SidebarBtn
-            icon={ClipboardList}
-            label="Requests"
-            active={isRequestsActive}
-            onClick={() => router.push("/admin/dashboard/campaign-requests")}
-          />
-          <SidebarBtn
-            icon={Instagram}
-            label="Instagram Verifications"
-            active={isIgVerificationsActive}
-            onClick={() => router.push("/admin/dashboard/instagram-verifications")}
-          />
+        <nav aria-label="Admin" className="flex w-full flex-1 flex-col items-center gap-3">
+          {navItems.map(({ icon, label, active, href }) => (
+            <SidebarBtn
+              key={label}
+              icon={icon}
+              label={label}
+              active={active}
+              onClick={() => router.push(href)}
+            />
+          ))}
         </nav>
 
-        {/* Bottom row: admin badge + logout */}
-        <div className="flex flex-col gap-3 items-center pt-4">
-          <div
-            title="Admin"
-            className="px-2 py-1 rounded-md bg-violet-500/10 border border-violet-500/20"
+        <div className="flex flex-col items-center gap-3 pt-4">
+          <span
+            title="Signed in as admin"
+            className="rounded-md border border-brand/20 bg-brand/10 px-2 py-1"
           >
-            <ShieldCheck className="w-4 h-4 text-violet-400" />
-          </div>
+            <ShieldCheck className="h-4 w-4 text-brand-soft" aria-hidden="true" />
+          </span>
           <button
+            type="button"
             onClick={() => setIsLogoutOpen(true)}
-            title="Logout"
-            className="w-10 h-10 flex items-center justify-center rounded-xl text-white/60 hover:text-red-400 hover:bg-red-500/10 border border-white/10 hover:border-red-500/30 transition-all"
+            aria-label="Log out"
+            title="Log out"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-line-strong text-text-secondary transition-all hover:border-danger/40 hover:bg-danger/10 hover:text-danger"
           >
-            <LogOut className="w-5 h-5" />
+            <LogOut className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
       </aside>
 
       {/* ── Main content (child routes) ── */}
-      < main className="flex-1 overflow-y-auto" > {children}</main >
+      <main className="flex-1 overflow-y-auto pb-16 md:pb-0">{children}</main>
+
+      {/* ── Bottom bar (below md) ── */}
+      <nav
+        aria-label="Admin"
+        className="safe-area-bottom fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-surface-1/95 backdrop-blur-xl md:hidden"
+      >
+        {navItems.map(({ icon: Icon, label, active, href }) => (
+          <button
+            key={label}
+            type="button"
+            onClick={() => router.push(href)}
+            aria-current={active ? "page" : undefined}
+            className={`flex flex-1 flex-col items-center justify-center gap-0.5 py-2 transition-colors ${
+              active ? "text-brand-soft" : "text-text-tertiary"
+            }`}
+          >
+            <Icon className="h-5 w-5" aria-hidden="true" />
+            {/* Truncated so the four labels always fit a 320px screen. */}
+            <span className="max-w-full truncate px-1 text-[10px] font-medium">
+              {label === "Instagram Verifications" ? "Verify" : label}
+            </span>
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => setIsLogoutOpen(true)}
+          className="flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-text-tertiary transition-colors hover:text-danger"
+        >
+          <LogOut className="h-5 w-5" aria-hidden="true" />
+          <span className="text-[10px] font-medium">Log out</span>
+        </button>
+      </nav>
 
       {/* ── Logout confirm modal ── */}
-      {
-        isLogoutOpen && (
-          <Modal onClose={() => setIsLogoutOpen(false)} title="Confirm Logout">
-            <p className="text-white/60 mb-6">
-              Are you sure you want to log out of the admin panel?
-            </p>
-            <div className="flex justify-end gap-3">
-              <button
-                onClick={() => setIsLogoutOpen(false)}
-                className="px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-white/70 text-sm font-medium transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => logout()}
-                className="px-4 py-2 rounded-lg bg-red-500 hover:bg-red-600 text-white text-sm font-semibold transition-colors shadow-lg shadow-red-500/20"
-              >
-                Logout
-              </button>
-            </div>
-          </Modal>
-        )
-      }
-    </div >
+      {isLogoutOpen && (
+        <Modal onClose={() => setIsLogoutOpen(false)} title="Confirm logout">
+          <p className="mb-6 text-sm text-text-secondary">
+            Are you sure you want to log out of the admin panel?
+          </p>
+          <div className="flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => setIsLogoutOpen(false)}
+              className="h-10 rounded-lg bg-white/5 px-4 text-sm font-medium text-text-secondary transition-colors hover:bg-white/10"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => logout()}
+              className="h-10 rounded-lg bg-danger px-4 text-sm font-semibold text-white shadow-lg shadow-danger/25 transition-all hover:brightness-110"
+            >
+              Log out
+            </button>
+          </div>
+        </Modal>
+      )}
+    </div>
   );
 }

@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { Loader2, X, Image as ImageIcon } from "lucide-react";
 import Modal from "@/components/admin/Modal";
-import { PLATFORMS, inputCls, PLATFORM_COLORS } from "@/components/admin/constants";
+import { PLATFORMS, inputCls } from "@/components/admin/constants";
 import type { Campaign } from "@/components/admin/types";
 
 interface FormState {
@@ -161,10 +161,10 @@ export default function CampaignFormModal({
       >
         {/* ── Images ── */}
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-white/70">
+          <label className="text-sm font-medium text-text-secondary">
             Campaign Images
           </label>
-          <p className="text-xs text-white/30">
+          <p className="text-xs text-text-tertiary">
             {isEdit
               ? "Upload new images to replace existing ones"
               : "Required — at least one image"}
@@ -176,7 +176,9 @@ export default function CampaignFormModal({
                 className="relative w-20 h-20 rounded-xl overflow-hidden border border-white/10 group"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt="" className="w-full h-full object-cover" />
+                <img
+ loading="lazy"
+ decoding="async" src={src} alt="" className="w-full h-full object-cover" />
                 <button
                   type="button"
                   onClick={() => removePreview(i)}
@@ -189,7 +191,7 @@ export default function CampaignFormModal({
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="w-20 h-20 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-white/15 hover:border-violet-500/40 hover:bg-violet-500/5 text-white/30 hover:text-violet-400 transition-all gap-1"
+              className="w-20 h-20 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-white/15 hover:border-violet-500/40 hover:bg-violet-500/5 text-text-tertiary hover:text-violet-400 transition-all gap-1"
             >
               <ImageIcon className="w-5 h-5" />
               <span className="text-[10px]">Add</span>
@@ -207,7 +209,7 @@ export default function CampaignFormModal({
 
         {/* ── Name ── */}
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-white/70">Campaign Name</label>
+          <label className="text-sm font-medium text-text-secondary">Campaign Name</label>
           <input
             required
             value={form.name}
@@ -219,7 +221,7 @@ export default function CampaignFormModal({
 
         {/* ── Description ── */}
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-white/70">Description</label>
+          <label className="text-sm font-medium text-text-secondary">Description</label>
           <textarea
             required
             rows={3}
@@ -233,7 +235,7 @@ export default function CampaignFormModal({
         {/* ── Budget + Max submissions ── */}
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-white/70">Total Budget (₹)</label>
+            <label className="text-sm font-medium text-text-secondary">Total Budget (₹)</label>
             <input
               required
               type="number"
@@ -246,7 +248,7 @@ export default function CampaignFormModal({
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-white/70">Max Submissions / Account</label>
+            <label className="text-sm font-medium text-text-secondary">Max Submissions / Account</label>
             <input
               required
               type="number"
@@ -263,7 +265,7 @@ export default function CampaignFormModal({
         {/* ── Fee + Max earning ── */}
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-white/70">Fee Per 1M Views (₹)</label>
+            <label className="text-sm font-medium text-text-secondary">Fee Per 1M Views (₹)</label>
             <input
               required
               type="number"
@@ -276,7 +278,7 @@ export default function CampaignFormModal({
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-white/70">
+            <label className="text-sm font-medium text-text-secondary">
               Max Earning / Post / Creator (₹)
             </label>
             <input
@@ -295,7 +297,7 @@ export default function CampaignFormModal({
         {/* ── Completion percentage ── */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <label className="text-sm font-medium text-white/70">
+            <label className="text-sm font-medium text-text-secondary">
               Campaign Completion
             </label>
             <span className="inline-flex items-center justify-center min-w-[3.25rem] rounded-lg bg-violet-500/15 border border-violet-500/30 px-2.5 py-1 text-sm font-bold text-violet-200 tabular-nums">
@@ -318,14 +320,14 @@ export default function CampaignFormModal({
               }%)`,
             }}
           />
-          <p className="text-xs text-white/30">
+          <p className="text-xs text-text-tertiary">
             Drag to set how much of the campaign is completed. Creators see this as a progress bar.
           </p>
         </div>
 
         {/* ── Platforms ── */}
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-white/70">
+          <label className="text-sm font-medium text-text-secondary">
             Supported Platforms
           </label>
           <div className="flex flex-wrap gap-2 mt-1">
@@ -339,7 +341,7 @@ export default function CampaignFormModal({
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
                     active
                       ? "bg-violet-500/20 border-violet-500/50 text-violet-200"
-                      : "bg-white/5 border-white/10 text-white/40 hover:border-white/20 hover:text-white/60"
+                      : "bg-white/5 border-white/10 text-text-tertiary hover:border-white/20 hover:text-text-secondary"
                   }`}
                 >
                   {p}

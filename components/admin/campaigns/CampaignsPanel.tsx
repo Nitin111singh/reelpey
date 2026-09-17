@@ -124,9 +124,9 @@ export default function CampaignsPanel() {
         <div>
           <h1 className="text-3xl font-extrabold text-white tracking-tight">
             Campaigns
-            <span className="ml-3 text-base font-normal text-white/30">({total})</span>
+            <span className="ml-3 text-base font-normal text-text-tertiary">({total})</span>
           </h1>
-          <p className="mt-1 text-sm text-white/40">Manage all influencer campaigns</p>
+          <p className="mt-1 text-sm text-text-tertiary">Manage all influencer campaigns</p>
         </div>
         <button
           onClick={() => setCreateOpen(true)}
@@ -148,7 +148,7 @@ export default function CampaignsPanel() {
                 ? tab === "ACTIVE"
                   ? "bg-emerald-600 text-white shadow-sm shadow-emerald-600/30"
                   : "bg-slate-600 text-white shadow-sm shadow-slate-600/30"
-                : "text-white/45 hover:text-white hover:bg-white/5"
+                : "text-text-secondary hover:text-white hover:bg-white/5"
             }`}
           >
             {tab === "ACTIVE" ? "Active" : "Completed"}
@@ -229,23 +229,23 @@ export default function CampaignsPanel() {
       {/* ── Delete confirm ── */}
       {deleteTarget && (
         <Modal onClose={() => setDeleteTarget(null)} title="Delete Campaign">
-          <p className="text-white/60 mb-2">
+          <p className="text-text-secondary mb-2">
             Are you sure you want to delete{" "}
             <span className="text-white font-semibold">{deleteTarget.name}</span>?
           </p>
-          <p className="text-xs text-white/30 mb-6">
+          <p className="text-xs text-text-tertiary mb-6">
             This will also remove all uploaded images. This action cannot be undone.
           </p>
           <div className="flex justify-end gap-3">
             <button
               onClick={() => setDeleteTarget(null)}
-              className="px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-white/70 text-sm font-medium transition-colors"
+              className="px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-text-secondary text-sm font-medium transition-colors"
             >
               Cancel
             </button>
             <button
               onClick={() => handleDelete(deleteTarget)}
-              className="px-4 py-2 rounded-lg bg-red-500 hover:bg-red-600 text-white text-sm font-semibold transition-colors shadow-lg shadow-red-500/20"
+              className="px-4 py-2 rounded-lg bg-danger hover:brightness-110 text-white text-sm font-semibold transition-colors shadow-lg shadow-danger/25"
             >
               Delete
             </button>

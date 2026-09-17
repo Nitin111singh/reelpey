@@ -47,12 +47,12 @@ export default function UserRow({ user: u }: UserRowProps) {
               </span>
             )}
           </div>
-          <p className="text-xs text-white/40 truncate flex items-center gap-1">
+          <p className="text-xs text-text-tertiary truncate flex items-center gap-1">
             <Mail className="w-2.5 h-2.5" />
             {u.email}
           </p>
           {u.phoneNumber && (
-            <p className="text-xs text-white/30 truncate flex items-center gap-1">
+            <p className="text-xs text-text-tertiary truncate flex items-center gap-1">
               <Phone className="w-2.5 h-2.5" />
               {u.phoneNumber}
             </p>
@@ -66,7 +66,7 @@ export default function UserRow({ user: u }: UserRowProps) {
           className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border ${
             u.role === "ADMIN"
               ? "bg-violet-500/15 border-violet-500/30 text-violet-300"
-              : "bg-white/5 border-white/10 text-white/50"
+              : "bg-white/5 border-white/10 text-text-secondary"
           }`}
         >
           {u.role === "ADMIN" && <ShieldCheck className="w-3 h-3" />}
@@ -84,13 +84,13 @@ export default function UserRow({ user: u }: UserRowProps) {
 
       {/* ── Connected accounts ── */}
       <div className="text-center">
-        <span className="text-sm font-semibold text-white/70">
+        <span className="text-sm font-semibold text-text-secondary">
           {u._count.connectedAccounts}
         </span>
       </div>
 
       {/* ── Joined ── */}
-      <div className="flex items-center gap-1 text-xs text-white/40">
+      <div className="flex items-center gap-1 text-xs text-text-tertiary">
         <Calendar className="w-3 h-3 shrink-0" />
         {new Date(u.createdAt).toLocaleDateString("en-US", {
           year: "numeric",

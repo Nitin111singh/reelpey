@@ -28,7 +28,8 @@ export async function GET(
     }
 
     // Omit password
-    const { password: _, ...userWithoutPassword } = user;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- discarding the hash
+    const { password, ...userWithoutPassword } = user;
 
     return successResponse({ user: userWithoutPassword });
   } catch (error) {

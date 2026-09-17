@@ -96,11 +96,11 @@ export default function CampaignRequestsPanel() {
         <div>
           <h1 className="text-3xl font-extrabold text-white tracking-tight">
             Campaign Requests
-            <span className="ml-3 text-base font-normal text-white/30">
+            <span className="ml-3 text-base font-normal text-text-tertiary">
               ({total})
             </span>
           </h1>
-          <p className="mt-1 text-sm text-white/40">
+          <p className="mt-1 text-sm text-text-tertiary">
             Review and manage incoming campaign requests
           </p>
         </div>
@@ -110,20 +110,20 @@ export default function CampaignRequestsPanel() {
       <div className="flex flex-col sm:flex-row gap-4 mb-6">
         {/* Search */}
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-tertiary" />
           <input
             id="campaign-req-search"
             type="text"
             placeholder="Search by name, email, or title…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder-white/25 outline-none focus:border-violet-500/40 focus:ring-2 focus:ring-violet-500/15 transition-all"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder:text-text-tertiary outline-none focus:border-violet-500/40 focus:ring-2 focus:ring-violet-500/15 transition-all"
           />
         </div>
 
         {/* Status filter tabs */}
         <div className="flex items-center gap-1 bg-white/[0.04] border border-white/[0.06] rounded-xl p-1">
-          <Filter className="w-4 h-4 text-white/30 ml-2 mr-1" />
+          <Filter className="w-4 h-4 text-text-tertiary ml-2 mr-1" />
           {STATUS_TABS.map((tab) => (
             <button
               key={tab.value}
@@ -131,7 +131,7 @@ export default function CampaignRequestsPanel() {
               className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
                 statusFilter === tab.value
                   ? "bg-violet-600 text-white shadow-sm shadow-violet-600/30"
-                  : "text-white/45 hover:text-white hover:bg-white/5"
+                  : "text-text-secondary hover:text-white hover:bg-white/5"
               }`}
             >
               {tab.label}
@@ -162,7 +162,7 @@ export default function CampaignRequestsPanel() {
       ) : (
         <div className="bg-[#0f0d24] border border-white/[0.06] rounded-2xl overflow-hidden">
           {/* Column headers */}
-          <div className="grid grid-cols-[2fr_2fr_1.5fr_1fr_1fr] gap-4 px-6 py-3 border-b border-white/5 text-xs font-semibold text-white/30 uppercase tracking-wider">
+          <div className="grid grid-cols-[2fr_2fr_1.5fr_1fr_1fr] gap-4 px-6 py-3 border-b border-line text-xs font-semibold text-text-tertiary uppercase tracking-wider">
             <span>Name / Email</span>
             <span>Title</span>
             <span>Phone</span>

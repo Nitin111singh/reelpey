@@ -42,14 +42,14 @@ export default function InstagramVerificationRow({ verification, onClick }: Prop
             @{verification.username}
             <ExternalLink className="w-3 h-3 shrink-0 opacity-50" />
           </a>
-          <p className="text-xs text-white/40 font-mono truncate">{verification.verificationCode}</p>
+          <p className="text-xs text-text-tertiary font-mono truncate">{verification.verificationCode}</p>
         </div>
       </div>
 
       {/* User */}
       <div className="min-w-0">
-        <p className="text-sm text-white/80 truncate">{verification.user.username}</p>
-        <p className="text-xs text-white/40 truncate">{verification.user.email}</p>
+        <p className="text-sm text-text-primary truncate">{verification.user.username}</p>
+        <p className="text-xs text-text-tertiary truncate">{verification.user.email}</p>
       </div>
 
       {/* Verification code */}
@@ -69,7 +69,7 @@ export default function InstagramVerificationRow({ verification, onClick }: Prop
       </div>
 
       {/* Date */}
-      <div className="text-sm text-white/40">{submittedAt}</div>
+      <div className="text-sm text-text-tertiary">{submittedAt}</div>
     </div>
   );
 }

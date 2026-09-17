@@ -133,12 +133,12 @@ export default function AdminUserSubmissionsPage() {
   return (
     <div className="h-full text-white">
       {/* Header */}
-      <div className="sticky top-0 z-10 bg-[#060510]/80 backdrop-blur-xl border-b border-white/5">
+      <div className="sticky top-0 z-10 bg-surface-0/80 backdrop-blur-xl border-b border-line">
         <div className="px-8 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <button
               onClick={() => router.push(`/admin/dashboard/users/${userId}`)}
-              className="flex items-center gap-2 text-white/50 hover:text-white transition-colors text-sm"
+              className="flex items-center gap-2 text-text-secondary hover:text-white transition-colors text-sm"
             >
               <ArrowLeft className="w-4 h-4" />
               Back to User Detail
@@ -151,7 +151,7 @@ export default function AdminUserSubmissionsPage() {
               <h1 className="text-base font-bold text-white leading-tight">User Submissions</h1>
             </div>
           </div>
-          <span className="px-3 py-1 rounded-full bg-white/5 text-xs text-white/50 font-medium">
+          <span className="px-3 py-1 rounded-full bg-white/5 text-xs text-text-secondary font-medium">
             {total} total
           </span>
         </div>
@@ -166,15 +166,15 @@ export default function AdminUserSubmissionsPage() {
           <div className="flex flex-col items-center justify-center py-32 text-center">
             <Video className="w-12 h-12 text-white/10 mb-4" />
             <p className="text-white font-medium mb-1">No submissions yet</p>
-            <p className="text-sm text-white/40">This user hasn&apos;t submitted any video links.</p>
+            <p className="text-sm text-text-tertiary">This user hasn&apos;t submitted any video links.</p>
           </div>
         ) : (
           <>
-            <div className="bg-[#0c0a1e] border border-white/5 rounded-2xl overflow-hidden">
+            <div className="bg-surface-1 border border-line rounded-2xl overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm text-left">
                   <thead>
-                    <tr className="border-b border-white/5 text-white/40 text-xs uppercase tracking-wider">
+                    <tr className="border-b border-line text-text-tertiary text-xs uppercase tracking-wider">
                       <th className="px-6 py-4 font-medium w-14">#</th>
                       <th className="px-6 py-4 font-medium">Campaign</th>
                       <th className="px-6 py-4 font-medium">Platforms</th>
@@ -186,14 +186,14 @@ export default function AdminUserSubmissionsPage() {
                       <th className="px-6 py-4 font-medium text-right">Submitted</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/5">
+                  <tbody className="divide-y divide-line">
                     {submissions.map((s, i) => {
                       const isEditing = !!editing[s.id];
                       const isSaving = !!saving[s.id];
                       const editVals = editing[s.id];
                       return (
                         <tr key={s.id} className="hover:bg-white/[0.02] transition-colors">
-                          <td className="px-6 py-4 text-white/25 font-mono text-xs">
+                          <td className="px-6 py-4 text-text-tertiary font-mono text-xs">
                             {(page - 1) * LIMIT + i + 1}
                           </td>
 
@@ -205,7 +205,9 @@ export default function AdminUserSubmissionsPage() {
                               <div className="w-10 h-10 rounded-xl overflow-hidden bg-white/5 shrink-0">
                                 {s.campaign.images.length > 0 ? (
                                   // eslint-disable-next-line @next/next/no-img-element
-                                  <img src={s.campaign.images[0]} alt="" className="w-full h-full object-cover" />
+                                  <img
+ loading="lazy"
+ decoding="async" src={s.campaign.images[0]} alt="" className="w-full h-full object-cover" />
                                 ) : (
                                   <div className="w-full h-full flex items-center justify-center">
                                     <Film className="w-4 h-4 text-white/10" />
@@ -226,7 +228,7 @@ export default function AdminUserSubmissionsPage() {
                                 </span>
                               ))}
                               {s.campaign.supportedPlatforms.length > 2 && (
-                                <span className="px-2 py-0.5 text-[10px] text-white/30 bg-white/5 rounded-md">
+                                <span className="px-2 py-0.5 text-[10px] text-text-tertiary bg-white/5 rounded-md">
                                   +{s.campaign.supportedPlatforms.length - 2}
                                 </span>
                               )}
@@ -311,7 +313,7 @@ export default function AdminUserSubmissionsPage() {
                                 </button>
                                 <button
                                   onClick={() => cancelEdit(s.id)}
-                                  className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/50 hover:text-white transition-colors"
+                                  className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-text-secondary hover:text-white transition-colors"
                                   title="Cancel"
                                 >
                                   <X className="w-3.5 h-3.5" />
@@ -320,7 +322,7 @@ export default function AdminUserSubmissionsPage() {
                             ) : (
                               <button
                                 onClick={() => startEdit(s)}
-                                className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/40 hover:text-white transition-colors"
+                                className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-text-tertiary hover:text-white transition-colors"
                                 title="Edit stats"
                               >
                                 <Pencil className="w-3.5 h-3.5" />
@@ -329,7 +331,7 @@ export default function AdminUserSubmissionsPage() {
                           </td>
 
                           <td className="px-6 py-4 text-right">
-                            <div className="flex items-center gap-1.5 justify-end text-white/30 text-xs">
+                            <div className="flex items-center gap-1.5 justify-end text-text-tertiary text-xs">
                               <Calendar className="w-3 h-3" />
                               {new Date(s.createdAt).toLocaleDateString("en-US", {
                                 month: "short",
@@ -352,15 +354,15 @@ export default function AdminUserSubmissionsPage() {
                 <button
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={page === 1}
-                  className="px-4 py-2 text-xs font-medium rounded-lg bg-white/5 hover:bg-white/10 text-white/50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  className="px-4 py-2 text-xs font-medium rounded-lg bg-white/5 hover:bg-white/10 text-text-secondary disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 >
                   Previous
                 </button>
-                <span className="text-xs text-white/40">Page {page} of {totalPages}</span>
+                <span className="text-xs text-text-tertiary">Page {page} of {totalPages}</span>
                 <button
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   disabled={page === totalPages}
-                  className="px-4 py-2 text-xs font-medium rounded-lg bg-white/5 hover:bg-white/10 text-white/50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  className="px-4 py-2 text-xs font-medium rounded-lg bg-white/5 hover:bg-white/10 text-text-secondary disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 >
                   Next
                 </button>
