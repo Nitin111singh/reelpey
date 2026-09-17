@@ -35,8 +35,9 @@ export default function CampaignStatsGrid({
         icon={TrendingUp}
         label="Max / Post"
         value={`₹${maxEarningPerPostPerCreator.toLocaleString()}`}
-        color="text-red-400"
-        bg="bg-red-500/10"
+        // Rose rather than red — this is a stat, not an error state.
+        color="text-rose-400"
+        bg="bg-rose-500/10"
       />
       <StatCard
         icon={Video}
@@ -63,14 +64,14 @@ function StatCard({
   bg: string;
 }) {
   return (
-    <div className="bg-[#14161F] border border-white/5 rounded-xl sm:rounded-2xl p-3.5 sm:p-5 space-y-2 sm:space-y-3">
+    <div className="bg-surface-2 border border-line rounded-xl sm:rounded-2xl p-3.5 sm:p-5 space-y-2 sm:space-y-3">
       <div
         className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl ${bg} flex items-center justify-center`}
       >
         <Icon className={`w-4 h-4 sm:w-5 sm:h-5 ${color}`} />
       </div>
       <div>
-        <p className="text-[10px] sm:text-[11px] text-white/40 uppercase tracking-wider mb-0.5">
+        <p className="text-[10px] sm:text-[11px] text-text-tertiary uppercase tracking-wider mb-0.5">
           {label}
         </p>
         <p className={`text-lg sm:text-xl font-bold ${color}`}>{value}</p>

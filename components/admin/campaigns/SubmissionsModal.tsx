@@ -106,18 +106,18 @@ export default function SubmissionsModal({ campaign, onClose }: SubmissionsModal
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4 animate-fade-in-up">
-      <div className="bg-[#12102a] border border-white/10 rounded-2xl shadow-2xl w-full max-w-6xl overflow-hidden">
+      <div className="bg-surface-3 border border-white/10 rounded-2xl shadow-2xl w-full max-w-6xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/5">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-line">
           <div>
             <div className="flex items-center gap-2">
               <Video className="w-4 h-4 text-violet-400" />
               <h3 className="text-base font-bold text-white">Submissions</h3>
-              <span className="px-2 py-0.5 rounded-full bg-white/[0.08] text-xs text-white/50">{total}</span>
+              <span className="px-2 py-0.5 rounded-full bg-white/[0.08] text-xs text-text-secondary">{total}</span>
             </div>
-            <p className="text-xs text-white/30 mt-0.5 truncate max-w-sm">{campaign.name}</p>
+            <p className="text-xs text-text-tertiary mt-0.5 truncate max-w-sm">{campaign.name}</p>
           </div>
-          <button onClick={onClose} className="text-white/40 hover:text-white transition-colors" aria-label="Close">
+          <button onClick={onClose} className="text-text-tertiary hover:text-white transition-colors" aria-label="Close">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -134,7 +134,7 @@ export default function SubmissionsModal({ campaign, onClose }: SubmissionsModal
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
                 <thead>
-                  <tr className="border-b border-white/5 text-white/40 text-xs uppercase tracking-wider">
+                  <tr className="border-b border-line text-text-tertiary text-xs uppercase tracking-wider">
                     <th className="px-3 py-3 font-medium w-8">#</th>
                     <th className="px-3 py-3 font-medium">User</th>
                     <th className="px-3 py-3 font-medium">Email</th>
@@ -147,7 +147,7 @@ export default function SubmissionsModal({ campaign, onClose }: SubmissionsModal
                     <th className="px-3 py-3 font-medium text-right">Date</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5">
+                <tbody className="divide-y divide-line">
                   {submissions.map((s, i) => {
                     const si = STATUS_STYLES[s.status];
                     const StatusIcon = si.icon;
@@ -158,7 +158,7 @@ export default function SubmissionsModal({ campaign, onClose }: SubmissionsModal
 
                     return (
                       <tr key={s.id} className="hover:bg-white/[0.02] transition-colors">
-                        <td className="px-3 py-3.5 text-white/25 font-mono text-xs">{(page - 1) * LIMIT + i + 1}</td>
+                        <td className="px-3 py-3.5 text-text-tertiary font-mono text-xs">{(page - 1) * LIMIT + i + 1}</td>
 
                         <td className="px-3 py-3.5">
                           <div className="flex items-center gap-2">
@@ -170,7 +170,7 @@ export default function SubmissionsModal({ campaign, onClose }: SubmissionsModal
                         </td>
 
                         <td className="px-3 py-3.5">
-                          <div className="flex items-center gap-1 text-white/40 text-xs">
+                          <div className="flex items-center gap-1 text-text-tertiary text-xs">
                             <Mail className="w-3 h-3 shrink-0" />
                             <span className="truncate max-w-[140px]">{s.user.email}</span>
                           </div>
@@ -269,7 +269,7 @@ export default function SubmissionsModal({ campaign, onClose }: SubmissionsModal
                               <button
                                 onClick={() => cancelEdit(s.id)}
                                 title="Cancel"
-                                className="w-6 h-6 flex items-center justify-center rounded bg-white/5 hover:bg-white/10 text-white/50 transition-colors"
+                                className="w-6 h-6 flex items-center justify-center rounded bg-white/5 hover:bg-white/10 text-text-secondary transition-colors"
                               >
                                 <X className="w-3 h-3" />
                               </button>
@@ -278,7 +278,7 @@ export default function SubmissionsModal({ campaign, onClose }: SubmissionsModal
                             <button
                               onClick={() => startEdit(s)}
                               title="Edit stats"
-                              className="w-6 h-6 flex items-center justify-center rounded bg-white/5 hover:bg-white/10 text-white/40 hover:text-white transition-colors mx-auto"
+                              className="w-6 h-6 flex items-center justify-center rounded bg-white/5 hover:bg-white/10 text-text-tertiary hover:text-white transition-colors mx-auto"
                             >
                               <Pencil className="w-3 h-3" />
                             </button>
@@ -286,7 +286,7 @@ export default function SubmissionsModal({ campaign, onClose }: SubmissionsModal
                         </td>
 
                         <td className="px-3 py-3.5 text-right">
-                          <div className="flex items-center gap-1 justify-end text-white/30 text-xs">
+                          <div className="flex items-center gap-1 justify-end text-text-tertiary text-xs">
                             <Calendar className="w-3 h-3" />
                             {new Date(s.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                           </div>

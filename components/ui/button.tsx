@@ -1,67 +1,82 @@
-import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
-import { Slot } from "radix-ui"
+import * as React from "react";
+import { cva, type VariantProps } from "class-variance-authority";
 
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils";
 
-const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+/**
+ * The product's button styles.
+ *
+ * Exported as a class generator as well as a component, because plenty of our
+ * "buttons" are actually `<Link>` or `<a>` elements — those call
+ * `buttonClasses()` rather than wrapping in a Slot, which keeps radix off the
+ * client bundle.
+ */
+export const buttonClasses = cva(
+  [
+    "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap",
+    "rounded-xl font-semibold transition-all duration-150 select-none",
+    "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft",
+    "disabled:pointer-events-none disabled:opacity-50",
+    // Press feedback that reads on touch without a hover state.
+    "active:scale-[0.98] touch-manipulation",
+    "[&_svg]:pointer-events-none [&_svg]:shrink-0",
+  ].join(" "),
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground [a]:hover:bg-primary/80",
-        outline:
-          "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+        /** Primary action. One per view. */
+        primary:
+          "bg-brand text-white hover:bg-brand-strong",
+        /** Secondary action sitting next to a primary one. */
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+          "border border-line-strong bg-white/[0.04] text-text-primary hover:border-brand/50 hover:bg-white/[0.08]",
+        /** Low-emphasis action inside dense UI. */
         ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
-        destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
-        link: "text-primary underline-offset-4 hover:underline",
+          "text-text-secondary hover:bg-white/5 hover:text-text-primary",
+        /** Destructive confirmation. */
+        danger:
+          "bg-danger/90 text-white shadow-[0_8px_24px_-10px_rgba(248,113,113,0.6)] hover:bg-danger",
+        /** Inline text action. */
+        link: "text-brand-soft underline-offset-4 hover:underline",
       },
       size: {
-        default:
-          "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
-        icon: "size-8",
-        "icon-xs":
-          "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm":
-          "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
-        "icon-lg": "size-9",
+        sm: "h-9 px-3.5 text-xs",
+        // 44px — the minimum comfortable touch target on mobile.
+        md: "h-11 px-5 text-sm",
+        lg: "h-12 px-7 text-base",
+        icon: "h-10 w-10 p-0",
+      },
+      full: {
+        true: "w-full",
+        false: "",
       },
     },
     defaultVariants: {
-      variant: "default",
-      size: "default",
+      variant: "primary",
+      size: "md",
+      full: false,
     },
   }
-)
+);
 
-function Button({
+export type ButtonProps = React.ComponentProps<"button"> &
+  VariantProps<typeof buttonClasses>;
+
+export function Button({
   className,
-  variant = "default",
-  size = "default",
-  asChild = false,
+  variant,
+  size,
+  full,
+  type = "button",
   ...props
-}: React.ComponentProps<"button"> &
-  VariantProps<typeof buttonVariants> & {
-    asChild?: boolean
-  }) {
-  const Comp = asChild ? Slot.Root : "button"
-
+}: ButtonProps) {
   return (
-    <Comp
-      data-slot="button"
-      data-variant={variant}
-      data-size={size}
-      className={cn(buttonVariants({ variant, size, className }))}
+    <button
+      type={type}
+      className={cn(buttonClasses({ variant, size, full }), className)}
       {...props}
     />
-  )
+  );
 }
 
-export { Button, buttonVariants }
+export default Button;

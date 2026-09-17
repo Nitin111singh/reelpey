@@ -11,10 +11,10 @@ interface StatChipProps {
 
 function StatChip({ icon: Icon, label, value, color }: StatChipProps) {
   return (
-    <div className="bg-white/[0.04] rounded-xl p-3 border border-white/5">
+    <div className="bg-white/[0.04] rounded-xl p-3 border border-line">
       <div className="flex items-center gap-1.5 mb-1">
         <Icon className={`w-3 h-3 ${color}`} />
-        <p className="text-[10px] text-white/40 uppercase tracking-wider">{label}</p>
+        <p className="text-[10px] text-text-tertiary uppercase tracking-wider">{label}</p>
       </div>
       <p className={`text-sm font-bold ${color}`}>{value}</p>
     </div>
@@ -49,6 +49,8 @@ export default function CampaignCard({
         {c.images.length > 0 ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
+            loading="lazy"
+            decoding="async"
             src={c.images[0]}
             alt={c.name}
             className={`w-full h-full object-cover transition-transform duration-500 ${isCompleted ? "" : "group-hover:scale-105"}`}
@@ -75,7 +77,7 @@ export default function CampaignCard({
         </div>
 
         {c.images.length > 1 && (
-          <span className="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-black/50 backdrop-blur-sm text-[10px] text-white/70 border border-white/10">
+          <span className="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-black/50 backdrop-blur-sm text-[10px] text-text-secondary border border-white/10">
             +{c.images.length - 1} more
           </span>
         )}
@@ -85,14 +87,14 @@ export default function CampaignCard({
             <span
               key={p}
               className={`inline-flex items-center rounded-full border bg-linear-to-r px-2 py-0.5 text-[10px] font-semibold ${
-                PLATFORM_COLORS[p] ?? "text-white/50 border-white/10"
+                PLATFORM_COLORS[p] ?? "text-text-secondary border-white/10"
               }`}
             >
               {p}
             </span>
           ))}
           {c.supportedPlatforms.length > 3 && (
-            <span className="inline-flex items-center rounded-full border border-white/10 px-2 py-0.5 text-[10px] text-white/40">
+            <span className="inline-flex items-center rounded-full border border-white/10 px-2 py-0.5 text-[10px] text-text-tertiary">
               +{c.supportedPlatforms.length - 3}
             </span>
           )}
@@ -102,7 +104,7 @@ export default function CampaignCard({
       {/* ── Body ── */}
       <div className="p-5 flex-1 flex flex-col">
         <h3 className="font-bold text-white text-base line-clamp-1 mb-1">{c.name}</h3>
-        <p className="text-xs text-white/40 line-clamp-2 mb-4">{c.description}</p>
+        <p className="text-xs text-text-tertiary line-clamp-2 mb-4">{c.description}</p>
 
         <div className="grid grid-cols-2 gap-3 mb-4 mt-auto">
           <StatChip
@@ -121,9 +123,9 @@ export default function CampaignCard({
 
         {/* ── Completion progress ── */}
         <div className="mb-4">
-          <div className="flex items-center justify-between mb-1.5 text-[10px] text-white/40">
+          <div className="flex items-center justify-between mb-1.5 text-[10px] text-text-tertiary">
             <span className="uppercase tracking-wider">Completed</span>
-            <span className="font-semibold text-white/70 tabular-nums">
+            <span className="font-semibold text-text-secondary tabular-nums">
               {Math.min(100, Math.max(0, Math.round(c.completionPercentage || 0)))}%
             </span>
           </div>
@@ -138,10 +140,10 @@ export default function CampaignCard({
         </div>
 
         {/* ── Action footer ── */}
-        <div className="flex items-center gap-2 pt-4 border-t border-white/5">
+        <div className="flex items-center gap-2 pt-4 border-t border-line">
           <button
             onClick={onViewSubmissions}
-            className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-white/70 hover:text-white text-xs font-medium transition-all"
+            className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-text-secondary hover:text-white text-xs font-medium transition-all"
           >
             <Video className="w-3.5 h-3.5" />
             Submissions
@@ -176,7 +178,7 @@ export default function CampaignCard({
           <button
             onClick={onDelete}
             title="Delete campaign"
-            className="w-9 h-9 flex items-center justify-center rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 transition-all"
+            className="w-9 h-9 flex items-center justify-center rounded-lg bg-brand/10 hover:bg-brand/20 text-brand-soft hover:text-white transition-all"
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>

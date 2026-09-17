@@ -1,6 +1,6 @@
 "use client";
 
-import { Film, Image as ImageIcon } from "lucide-react";
+import { Image as ImageIcon } from "lucide-react";
 
 interface CampaignHeroProps {
   images: string[];
@@ -16,17 +16,19 @@ export default function CampaignHero({
   onImageChange,
 }: CampaignHeroProps) {
   return (
-    <div className="relative rounded-2xl overflow-hidden bg-[#14161F] border border-white/5">
+    <div className="relative rounded-2xl overflow-hidden bg-surface-2 border border-line">
       {images.length > 0 ? (
         <>
           <div className="relative h-[220px] sm:h-[320px] md:h-[420px]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
+              loading="lazy"
+              decoding="async"
               src={images[activeImage]}
               alt={name}
               className="w-full h-full object-cover"
             />
-            <div className="absolute inset-x-0 bottom-0 h-24 sm:h-32 bg-linear-to-t from-[#0B0C10] to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-24 sm:h-32 bg-linear-to-t from-surface-0 to-transparent" />
           </div>
 
           {/* Thumbnail strip */}
@@ -38,12 +40,14 @@ export default function CampaignHero({
                   onClick={() => onImageChange(i)}
                   className={`w-12 h-12 sm:w-16 sm:h-16 rounded-lg overflow-hidden border-2 shrink-0 transition-all ${
                     i === activeImage
-                      ? "border-red-500 shadow-lg shadow-red-500/20"
+                      ? "border-brand"
                       : "border-white/10 opacity-60 hover:opacity-100"
                   }`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
+                    loading="lazy"
+                    decoding="async"
                     src={img}
                     alt=""
                     className="w-full h-full object-cover"

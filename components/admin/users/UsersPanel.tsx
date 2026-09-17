@@ -67,11 +67,11 @@ export default function UsersPanel() {
         <div>
           <h1 className="text-3xl font-extrabold text-white tracking-tight">
             Users
-            <span className="ml-3 text-base font-normal text-white/30">
+            <span className="ml-3 text-base font-normal text-text-tertiary">
               ({total})
             </span>
           </h1>
-          <p className="mt-1 text-sm text-white/40">
+          <p className="mt-1 text-sm text-text-tertiary">
             All registered users on the platform
           </p>
         </div>
@@ -79,13 +79,13 @@ export default function UsersPanel() {
 
       {/* ── Search ── */}
       <div className="relative mb-6 max-w-sm">
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-tertiary" />
         <input
           type="text"
           placeholder="Search by username or email…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder-white/25 outline-none focus:border-violet-500/40 focus:ring-2 focus:ring-violet-500/15 transition-all"
+          className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder:text-text-tertiary outline-none focus:border-violet-500/40 focus:ring-2 focus:ring-violet-500/15 transition-all"
         />
       </div>
 
@@ -107,7 +107,7 @@ export default function UsersPanel() {
       ) : (
         <div className="bg-[#0f0d24] border border-white/[0.06] rounded-2xl overflow-hidden">
           {/* Column headers */}
-          <div className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr] gap-4 px-6 py-3 border-b border-white/5 text-xs font-semibold text-white/30 uppercase tracking-wider">
+          <div className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr] gap-4 px-6 py-3 border-b border-line text-xs font-semibold text-text-tertiary uppercase tracking-wider">
             <span>User</span>
             <span>Role</span>
             <span className="text-center">Submissions</span>

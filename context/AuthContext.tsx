@@ -36,7 +36,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (storedUser) {
         setUser(JSON.parse(storedUser));
       }
-    } catch (e) {
+    } catch {
+      // Corrupt payload — drop it and start signed out.
       localStorage.removeItem("user");
     } finally {
       setIsLoading(false);

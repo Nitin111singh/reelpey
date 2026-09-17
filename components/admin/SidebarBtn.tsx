@@ -22,15 +22,19 @@ export default function SidebarBtn({
       onClick={onClick}
       title={label}
       aria-label={label}
-      className={`relative w-10 h-10 flex items-center justify-center rounded-xl transition-all ${
+      aria-current={active ? "page" : undefined}
+      className={`relative flex h-11 w-11 items-center justify-center rounded-xl transition-all ${
         active
-          ? "bg-violet-600 text-white shadow-lg shadow-violet-600/30"
-          : "text-white/40 hover:text-white hover:bg-white/5"
+          ? "bg-brand text-white"
+          : "text-text-tertiary hover:bg-white/5 hover:text-white"
       }`}
     >
-      <Icon className="w-5 h-5" />
+      <Icon className="h-5 w-5" aria-hidden="true" />
       {active && (
-        <div className="absolute -right-[21px] top-1/2 -translate-y-1/2 w-1 h-6 bg-violet-500 rounded-l-full" />
+        <span
+          aria-hidden="true"
+          className="absolute -right-[21px] top-1/2 hidden h-6 w-1 -translate-y-1/2 rounded-l-full bg-brand md:block"
+        />
       )}
     </button>
   );

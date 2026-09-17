@@ -24,7 +24,7 @@ function PageBtn({
       className={`w-8 h-8 flex items-center justify-center rounded-lg text-sm font-medium transition-all ${
         n === current
           ? "bg-violet-600 text-white shadow-sm shadow-violet-600/30"
-          : "text-white/50 hover:text-white hover:bg-white/5"
+          : "text-text-secondary hover:text-white hover:bg-white/5"
       }`}
     >
       {n}
@@ -58,7 +58,7 @@ export default function Pagination({
 
   return (
     <div className="flex items-center justify-between mt-6">
-      <p className="text-sm text-white/40">
+      <p className="text-sm text-text-tertiary">
         Showing {(page - 1) * limit + 1}–{Math.min(page * limit, total)} of{" "}
         {total}
       </p>
@@ -68,7 +68,7 @@ export default function Pagination({
         <button
           onClick={() => onPage(page - 1)}
           disabled={page === 1}
-          className="w-8 h-8 flex items-center justify-center rounded-lg text-white/40 hover:text-white hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+          className="w-8 h-8 flex items-center justify-center rounded-lg text-text-tertiary hover:text-white hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
@@ -78,7 +78,7 @@ export default function Pagination({
           <>
             <PageBtn n={1} current={page} onPage={onPage} />
             {pages[0] > 2 && (
-              <span className="px-1 text-white/30">…</span>
+              <span className="px-1 text-text-tertiary">…</span>
             )}
           </>
         )}
@@ -92,7 +92,7 @@ export default function Pagination({
         {pages[pages.length - 1] < totalPages && (
           <>
             {pages[pages.length - 1] < totalPages - 1 && (
-              <span className="px-1 text-white/30">…</span>
+              <span className="px-1 text-text-tertiary">…</span>
             )}
             <PageBtn n={totalPages} current={page} onPage={onPage} />
           </>
@@ -102,7 +102,7 @@ export default function Pagination({
         <button
           onClick={() => onPage(page + 1)}
           disabled={page === totalPages}
-          className="w-8 h-8 flex items-center justify-center rounded-lg text-white/40 hover:text-white hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+          className="w-8 h-8 flex items-center justify-center rounded-lg text-text-tertiary hover:text-white hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
         >
           <ChevronRight className="w-4 h-4" />
         </button>

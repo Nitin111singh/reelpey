@@ -29,8 +29,8 @@ const channels = [
     hint: CONTACT_EMAIL,
     href: `mailto:${CONTACT_EMAIL}`,
     icon: Mail,
-    ring: "group-hover:ring-cosmic-cyan/50",
-    tint: "text-cosmic-cyan",
+    ring: "group-hover:ring-accent/50",
+    tint: "text-accent",
   },
 ];
 
@@ -85,7 +85,7 @@ export default function ContactWidget() {
           aria-label="Contact Reelpey"
           className="glass w-64 overflow-hidden rounded-2xl border border-white/10 p-2 shadow-2xl shadow-black/40 animate-fade-in-up"
         >
-          <p className="px-3 pt-2 pb-3 text-xs font-semibold tracking-wide text-white/40 uppercase">
+          <p className="px-3 pt-2 pb-3 text-xs font-semibold tracking-wide text-text-tertiary uppercase">
             Get in touch
           </p>
           <ul className="flex flex-col gap-1">
@@ -104,10 +104,10 @@ export default function ContactWidget() {
                     <Icon className="h-[18px] w-[18px]" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-sm font-medium text-white/90">
+                    <span className="block text-sm font-medium text-text-primary">
                       {label}
                     </span>
-                    <span className="block truncate text-xs text-white/40">
+                    <span className="block truncate text-xs text-text-tertiary">
                       {hint}
                     </span>
                   </span>
@@ -124,7 +124,7 @@ export default function ContactWidget() {
         aria-expanded={open}
         aria-controls="contact-panel"
         aria-label={open ? "Close contact options" : "Contact us"}
-        className="flex items-center gap-2 rounded-full bg-gradient-to-r from-cosmic-violet to-cosmic-cyan px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-cosmic-violet/25 transition-all hover:opacity-90 active:scale-95 md:px-5"
+        className="flex items-center gap-2 rounded-full bg-brand px-4 py-3 text-sm font-semibold text-white transition-all hover:opacity-90 active:scale-95 md:px-5"
       >
         {open ? (
           <X className="h-5 w-5" />

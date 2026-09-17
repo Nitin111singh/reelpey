@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import Modal from "@/components/ui/Modal";
 
 interface LogoutModalProps {
   onClose: () => void;
@@ -9,35 +9,34 @@ interface LogoutModalProps {
 
 export default function LogoutModal({ onClose, onConfirm }: LogoutModalProps) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
-      <div className="bg-[#1A1D27] border border-white/10 rounded-2xl shadow-2xl w-full max-w-[400px] overflow-hidden animate-fade-in-up">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/5">
-          <h3 className="text-lg font-bold text-white">Logout</h3>
+    <Modal
+      open
+      onClose={onClose}
+      title="Log out"
+      size="sm"
+      sheetOnMobile={false}
+      footer={
+        <div className="flex items-center justify-end gap-3">
           <button
+            type="button"
             onClick={onClose}
-            className="text-white/40 hover:text-white transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-        <div className="p-6">
-          <p className="text-white/70">Are you sure you want to logout?</p>
-        </div>
-        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-white/5 bg-[#14161F]">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-white/70 hover:text-white bg-white/5 hover:bg-white/10 rounded-lg transition-colors"
+            className="h-10 rounded-lg bg-white/5 px-4 text-sm font-medium text-text-secondary transition-colors hover:bg-white/10 hover:text-text-primary"
           >
             Cancel
           </button>
           <button
+            type="button"
             onClick={onConfirm}
-            className="px-4 py-2 text-sm font-medium text-white bg-red-500 hover:bg-red-600 rounded-lg transition-colors shadow-lg shadow-red-500/20"
+            className="h-10 rounded-lg bg-danger px-4 text-sm font-semibold text-white shadow-lg shadow-danger/25 transition-all hover:brightness-110"
           >
-            Confirm
+            Log out
           </button>
         </div>
-      </div>
-    </div>
+      }
+    >
+      <p className="text-sm text-text-secondary">
+        Are you sure you want to log out?
+      </p>
+    </Modal>
   );
 }

@@ -115,17 +115,17 @@ export default function CampaignDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-[#0B0C10]">
-        <Loader2 className="w-8 h-8 text-red-500 animate-spin" />
+      <div className="flex h-dvh items-center justify-center bg-surface-0">
+        <Loader2 className="w-8 h-8 text-brand-soft animate-spin" />
       </div>
     );
   }
 
   if (error || !campaign) {
     return (
-      <div className="flex h-screen flex-col items-center justify-center bg-[#0B0C10] text-white gap-4 px-4">
+      <div className="flex h-dvh flex-col items-center justify-center gap-4 bg-surface-0 px-4 text-white">
         <Film className="w-12 h-12 text-white/10" />
-        <p className="text-white/60 text-center">{error ?? "Campaign not found"}</p>
+        <p className="text-text-secondary text-center">{error ?? "Campaign not found"}</p>
         <button
           onClick={() => router.back()}
           className="px-4 py-2 text-sm font-medium bg-white/5 hover:bg-white/10 rounded-lg transition-colors"
@@ -137,7 +137,7 @@ export default function CampaignDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0B0C10] text-white">
+    <div className="min-h-dvh bg-surface-0 text-white">
       {/* ── Toast ── */}
       {toast && (
         <div
@@ -157,11 +157,11 @@ export default function CampaignDetailPage() {
       )}
 
       {/* ── Sticky Header ── */}
-      <div className="sticky top-0 z-10 bg-[#0B0C10]/80 backdrop-blur-xl border-b border-white/5">
+      <div className="sticky top-0 z-10 bg-surface-0/80 backdrop-blur-xl border-b border-line">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3">
           <button
             onClick={() => router.push("/dashboard?tab=campaigns")}
-            className="flex items-center gap-1.5 sm:gap-2 text-white/60 hover:text-white transition-colors text-sm"
+            className="flex items-center gap-1.5 sm:gap-2 text-text-secondary hover:text-white transition-colors text-sm"
           >
             <ArrowLeft className="w-4 h-4" />
             <span className="hidden sm:inline">Back to Campaigns</span>
@@ -170,7 +170,7 @@ export default function CampaignDetailPage() {
 
           <button
             onClick={() => setIsSubmitOpen(true)}
-            className="flex items-center gap-2 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-sm font-semibold shadow-lg shadow-red-600/20 transition-all duration-100 hover:scale-[1.02] active:scale-95 touch-manipulation select-none"
+            className="flex items-center gap-2 bg-brand hover:bg-brand-strong active:bg-brand-strong text-white px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-sm font-semibold transition-all duration-100 hover:scale-[1.02] active:scale-95 touch-manipulation select-none"
           >
             <Send className="w-4 h-4" />
             <span className="hidden sm:inline">Submit Video</span>
@@ -202,18 +202,18 @@ export default function CampaignDetailPage() {
         />
 
         {/* Completion progress */}
-        <div className="bg-[#14161F] border border-white/5 rounded-2xl p-4 sm:p-6">
+        <div className="bg-surface-2 border border-line rounded-2xl p-4 sm:p-6">
           <CampaignProgress value={campaign.completionPercentage} />
         </div>
 
         {/* Description */}
-        <div className="bg-[#14161F] border border-white/5 rounded-2xl p-4 sm:p-6 space-y-3">
-          <h2 className="text-sm font-semibold text-white/60 uppercase tracking-wider">
+        <div className="bg-surface-2 border border-line rounded-2xl p-4 sm:p-6 space-y-3">
+          <h2 className="text-sm font-semibold text-text-secondary uppercase tracking-wider">
             About this Campaign
           </h2>
           <LinkifiedText
             text={campaign.description}
-            className="text-white/80 leading-relaxed whitespace-pre-wrap text-sm sm:text-base"
+            className="text-text-primary leading-relaxed whitespace-pre-wrap text-sm sm:text-base"
           />
         </div>
 

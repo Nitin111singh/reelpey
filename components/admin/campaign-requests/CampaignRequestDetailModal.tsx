@@ -11,7 +11,6 @@ import {
   Mail,
   Phone,
   Bookmark,
-  FileText,
   Target,
   Clock,
   StickyNote,
@@ -77,8 +76,8 @@ export default function CampaignRequestDetailModal({
         {/* ── Status ── */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-white/30" />
-            <span className="text-sm text-white/40">{createdAt}</span>
+            <Clock className="w-4 h-4 text-text-tertiary" />
+            <span className="text-sm text-text-tertiary">{createdAt}</span>
           </div>
           <span
             className={`text-sm font-bold ${STATUS_COLORS[request.status]}`}
@@ -101,12 +100,12 @@ export default function CampaignRequestDetailModal({
           {/* Campaign Goals (multi-line) */}
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <Target className="w-4 h-4 text-white/30" />
-              <span className="text-xs font-semibold text-white/40 uppercase tracking-wider">
+              <Target className="w-4 h-4 text-text-tertiary" />
+              <span className="text-xs font-semibold text-text-tertiary uppercase tracking-wider">
                 Campaign Goals
               </span>
             </div>
-            <p className="text-sm text-white/70 leading-relaxed bg-white/[0.03] rounded-xl px-4 py-3 border border-white/[0.04]">
+            <p className="text-sm text-text-secondary leading-relaxed bg-white/[0.03] rounded-xl px-4 py-3 border border-white/[0.04]">
               {request.campaignGoals}
             </p>
           </div>
@@ -115,8 +114,8 @@ export default function CampaignRequestDetailModal({
         {/* ── Admin Notes ── */}
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
-            <StickyNote className="w-4 h-4 text-white/30" />
-            <span className="text-xs font-semibold text-white/40 uppercase tracking-wider">
+            <StickyNote className="w-4 h-4 text-text-tertiary" />
+            <span className="text-xs font-semibold text-text-tertiary uppercase tracking-wider">
               Admin Notes
             </span>
           </div>
@@ -127,7 +126,7 @@ export default function CampaignRequestDetailModal({
             rows={3}
             placeholder="Add internal notes (optional)..."
             disabled={request.status !== "PENDING"}
-            className="w-full rounded-xl bg-white/[0.06] border border-white/10 px-4 py-3 text-sm text-white placeholder-white/25 outline-none transition-all focus:bg-white/[0.09] focus:border-violet-500/50 focus:ring-2 focus:ring-violet-500/20 resize-y min-h-[60px] disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full rounded-xl bg-white/[0.06] border border-white/10 px-4 py-3 text-sm text-white placeholder:text-text-tertiary outline-none transition-all focus:bg-white/[0.09] focus:border-violet-500/50 focus:ring-2 focus:ring-violet-500/20 resize-y min-h-[60px] disabled:opacity-50 disabled:cursor-not-allowed"
           />
         </div>
 
@@ -184,12 +183,12 @@ function DetailItem({
   return (
     <div className="flex items-start gap-3">
       <div className="flex items-center gap-2 min-w-[140px]">
-        <Icon className="w-4 h-4 text-white/30" />
-        <span className="text-xs font-semibold text-white/40 uppercase tracking-wider">
+        <Icon className="w-4 h-4 text-text-tertiary" />
+        <span className="text-xs font-semibold text-text-tertiary uppercase tracking-wider">
           {label}
         </span>
       </div>
-      <span className="text-sm text-white/80">{value}</span>
+      <span className="text-sm text-text-primary">{value}</span>
     </div>
   );
 }
