@@ -66,3 +66,23 @@ export function rateLimit(
     resetInMs: entry.resetTime - now,
   };
 }
+
+/**
+ * Best-effort client IP for rate-limit keys.
+ *
+ * X-Forwarded-For can be sent by the client, so a raw header value lets an
+ * attacker rotate fake IPs to dodge limits. Prefer the platform-set header
+ * (x-real-ip on Vercel/Nginx, cf-connecting-ip on Cloudflare), else the LAST
+ * X-Forwarded-For hop, which is the one appended by our own proxy.
+ */
+export function getClientIp(request: { headers: Headers }): string {
+  const h = request.headers;
+  const direct = h.get("cf-connecting-ip") ?? h.get("x-real-ip");
+  if (direct) return direct.trim();
+  const xff = h.get("x-forwarded-for");
+  if (xff) {
+    const hops = xff.split(",").map((s) => s.trim()).filter(Boolean);
+    if (hops.length) return hops[hops.length - 1];
+  }
+  return "unknown";
+}

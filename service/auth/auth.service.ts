@@ -185,6 +185,7 @@ class AuthService {
       userId: user.id,
       email: user.email,
       role: user.role,
+      tv: user.tokenVersion,
     };
     const accessToken = tokenStrategy.generateAccessToken(payload);
 
@@ -267,6 +268,8 @@ class AuthService {
         password: hashedPassword,
         resetPasswordToken: null,
         resetPasswordTokenExpiry: null,
+        // Log out every existing session (e.g. an attacker who had the old password).
+        tokenVersion: { increment: 1 },
       },
     });
 

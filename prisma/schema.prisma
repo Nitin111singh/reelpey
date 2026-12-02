@@ -33,6 +33,8 @@ model User {
   resetPasswordToken     String?
   tokenExpiry            DateTime?
   resetPasswordTokenExpiry DateTime?
+  /// Bumped to invalidate every issued login token (e.g. on password reset).
+  tokenVersion           Int                  @default(0)
   totalViews             Int                  @default(0)
   moneyEarned            Float                @default(0)
   createdAt              DateTime             @default(now())
@@ -48,6 +50,8 @@ model User {
 model ConnectedAccount {
   id                        String                    @id @default(uuid())
   userId                    String
+  /// Social platform this account belongs to (INSTAGRAM, YOUTUBE or FACEBOOK).
+  platform                  Platform                  @default(INSTAGRAM)
   username                  String
   accountUrl                String
   verificationCode          String
@@ -61,8 +65,9 @@ model ConnectedAccount {
   updatedAt                 DateTime                  @updatedAt
   user                      User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, username])
+  @@unique([userId, platform, username])
   @@index([userId])
+  @@index([platform, username])
   @@index([verificationCode])
   @@index([manualVerificationStatus])
   @@map("connected_accounts")
@@ -102,7 +107,9 @@ model CampaignSubmission {
   userId     String
   campaignId String
   videoLink  String
-  /// Normalized Instagram media shortcode (from /reel|/p|/tv/<shortcode>); unique per user so the same user can't submit the same reel twice (but different users may).
+  /// Platform the video was posted on (derived from videoLink).
+  platform   Platform         @default(INSTAGRAM)
+  /// Normalized media key: bare IG shortcode, or "yt:<id>" / "fb:<id>" for other platforms (see lib/social-links.ts); unique per user so the same user can't submit the same video twice (but different users may).
   mediaShortcode String?
   status     SubmissionStatus @default(PENDING)
   views      Int              @default(0)
@@ -159,4 +166,14 @@ model CampaignRequest {
   @@index([status])
   @@index([email])
   @@map("campaign_requests")
+}
+
+/// Admin-editable app settings (e.g. scraper credentials). Values are encrypted
+/// at rest with a key derived from JWT_SECRET (see lib/app-settings.ts).
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+
+  @@map("app_settings")
 }
