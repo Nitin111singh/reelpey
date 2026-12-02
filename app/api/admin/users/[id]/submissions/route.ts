@@ -45,6 +45,8 @@ export async function GET(
               name: true,
               images: true,
               supportedPlatforms: true,
+              feePerCreator: true,
+              maxEarningPerPostPerCreator: true,
             },
           },
         },

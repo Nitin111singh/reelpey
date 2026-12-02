@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { successResponse, errorResponse } from "@/lib/api-response";
 import { AppError } from "@/lib/errors";
+import { calculateEarnings } from "@/lib/social-links";
 
 const updateSchema = z.object({
   views:    z.number().int().min(0).optional(),
@@ -13,6 +14,10 @@ const updateSchema = z.object({
 /**
  * PATCH /api/admin/submissions/[submissionId]
  * Update views and/or earnings for a submission.
+ *
+ * Earnings: when `views` is sent without `earnings`, earnings are calculated
+ * from the campaign's fee per 1M views (capped at max earning per post).
+ * Sending `earnings` explicitly overrides the calculation (manual correction).
  *
  * Efficiency: reads old values first, then delta-updates user totals.
  * No aggregate query — O(1) DB cost regardless of submission count.
@@ -27,26 +32,44 @@ export async function PATCH(
     const { submissionId } = await params;
 
     const body = await request.json();
-    const validated = updateSchema.parse(body);
+    const parsed = updateSchema.safeParse(body);
+    if (!parsed.success) return errorResponse("Invalid views or earnings value", 422);
+    const validated = parsed.data;
 
     // Read old values before update
     const old = await prisma.campaignSubmission.findUnique({
       where: { id: submissionId },
-      select: { userId: true, status: true, views: true, earnings: true },
+      select: {
+        userId: true,
+        status: true,
+        views: true,
+        earnings: true,
+        campaign: { select: { feePerCreator: true, maxEarningPerPostPerCreator: true } },
+      },
     });
     if (!old) return errorResponse("Submission not found", 404);
+
+    const data: { views?: number; earnings?: number } = { ...validated };
+    if (validated.views !== undefined && validated.earnings === undefined) {
+      data.earnings = calculateEarnings(
+        validated.views,
+        old.campaign.feePerCreator,
+        old.campaign.maxEarningPerPostPerCreator,
+      );
+    }
+    if (data.earnings !== undefined) data.earnings = Math.round(data.earnings * 100) / 100;
 
     // Update the submission
     const submission = await prisma.campaignSubmission.update({
       where: { id: submissionId },
-      data: validated,
+      data,
       select: { id: true, userId: true, views: true, earnings: true, status: true },
     });
 
     // Only non-rejected submissions count toward user totals
     if (old.status !== "REJECTED") {
-      const deltaViews    = (validated.views    ?? old.views    ?? 0) - (old.views    ?? 0);
-      const deltaEarnings = (validated.earnings ?? old.earnings ?? 0) - (old.earnings ?? 0);
+      const deltaViews    = (data.views    ?? old.views    ?? 0) - (old.views    ?? 0);
+      const deltaEarnings = (data.earnings ?? old.earnings ?? 0) - (old.earnings ?? 0);
 
       if (deltaViews !== 0 || deltaEarnings !== 0) {
         await prisma.user.update({

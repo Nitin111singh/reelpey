@@ -7,7 +7,7 @@ import ProfileView from "@/components/dashboard/ProfileView";
 import CampaignsView from "@/components/dashboard/CampaignsView";
 import SubmissionsView from "@/components/dashboard/SubmissionsView";
 import LogoutModal from "@/components/dashboard/LogoutModal";
-import AddInstagramModal from "@/components/AddInstagramModal";
+import AddSocialAccountModal from "@/components/AddSocialAccountModal";
 import type { Tab, ConnectedAccount } from "@/components/dashboard/types";
 
 export default function DashboardPage() {
@@ -74,7 +74,7 @@ export default function DashboardPage() {
   }, [fetchConnectedAccounts]);
 
   const handleDeleteAccount = async (accountId: string) => {
-    if (!confirm("Are you sure you want to remove this Instagram account?")) {
+    if (!confirm("Are you sure you want to remove this account?")) {
       return;
     }
 
@@ -118,7 +118,7 @@ export default function DashboardPage() {
       </main>
 
       {/* ─── MODALS ─── */}
-      <AddInstagramModal
+      <AddSocialAccountModal
         isOpen={isAddInstagramOpen}
         onClose={() => setIsAddInstagramOpen(false)}
         onAccountAdded={fetchConnectedAccounts}

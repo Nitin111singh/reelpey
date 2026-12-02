@@ -19,11 +19,17 @@ export async function GET(request: NextRequest) {
 
     const validStatuses = ["PENDING", "APPROVED", "REJECTED"];
     const resolvedStatus = status && validStatuses.includes(status) ? status : undefined;
+    const platformParam = searchParams.get("platform");
+    const platform =
+      platformParam === "INSTAGRAM" || platformParam === "YOUTUBE" || platformParam === "FACEBOOK"
+        ? platformParam
+        : undefined;
 
     const result = await instagramService.getPendingVerifications({
       page,
       limit,
       status: resolvedStatus,
+      platform,
     });
 
     return successResponse(result);

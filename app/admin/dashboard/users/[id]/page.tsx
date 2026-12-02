@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
+import { platformUi } from "@/components/icons/SocialPlatform";
 import {
   ArrowLeft,
   Mail,
@@ -36,6 +37,7 @@ interface AdminUserDetail {
   };
   connectedAccounts: Array<{
     id: string;
+    platform: string;
     username: string;
     accountUrl: string;
     isVerified: boolean;
@@ -238,7 +240,10 @@ export default function AdminUserDetailPage() {
                   <div key={acc.id} className="flex items-center justify-between bg-white/[0.02] border border-line p-3 rounded-xl">
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-full bg-linear-to-br from-pink-500/20 to-orange-400/20 flex flex-col items-center justify-center">
-                        <Instagram className="w-4 h-4 text-pink-400" />
+                        {(() => {
+                          const ui = platformUi(acc.platform);
+                          return <ui.Icon className={`w-4 h-4 ${ui.accent}`} />;
+                        })()}
                       </div>
                       <p className="text-sm font-medium text-white flex items-center gap-1.5">
                         @{acc.username}

@@ -229,6 +229,7 @@ export default function CampaignDetailPage() {
         onClose={() => setIsSubmitOpen(false)}
         campaignName={campaign.name}
         maxSubmissionsPerAccount={campaign.maxSubmissionsPerAccount}
+        supportedPlatforms={campaign.supportedPlatforms}
         videoLink={videoLink}
         onVideoLinkChange={setVideoLink}
         isSubmitting={isSubmitting}

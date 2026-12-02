@@ -4,11 +4,19 @@ import { Link as LinkIcon, Loader2, Send, Video } from "lucide-react";
 import Modal from "@/components/ui/Modal";
 import Field from "@/components/ui/Field";
 
+const LINK_PLATFORMS: Record<string, { label: string; kind: string; placeholder: string }> = {
+  INSTAGRAM: { label: "Instagram", kind: "reel or post", placeholder: "https://www.instagram.com/reel/..." },
+  YOUTUBE: { label: "YouTube", kind: "video or short", placeholder: "https://www.youtube.com/shorts/..." },
+  FACEBOOK: { label: "Facebook", kind: "reel or video", placeholder: "https://www.facebook.com/reel/..." },
+};
+
 interface SubmitVideoModalProps {
   isOpen: boolean;
   onClose: () => void;
   campaignName: string;
   maxSubmissionsPerAccount: number;
+  /** Campaign platforms; only Instagram / YouTube / Facebook links are accepted. */
+  supportedPlatforms?: string[];
   videoLink: string;
   onVideoLinkChange: (value: string) => void;
   isSubmitting: boolean;
@@ -22,11 +30,16 @@ export default function SubmitVideoModal({
   onClose,
   campaignName,
   maxSubmissionsPerAccount,
+  supportedPlatforms = ["INSTAGRAM"],
   videoLink,
   onVideoLinkChange,
   isSubmitting,
   onSubmit,
 }: SubmitVideoModalProps) {
+  const platforms = supportedPlatforms.filter((p) => LINK_PLATFORMS[p]).map((p) => LINK_PLATFORMS[p]);
+  const accepted = platforms.length > 0 ? platforms : [LINK_PLATFORMS.INSTAGRAM];
+  const acceptedText = accepted.map((p) => `${p.label} ${p.kind}`).join(", ");
+
   return (
     <Modal
       open={isOpen}
@@ -68,15 +81,15 @@ export default function SubmitVideoModal({
       <form id={FORM_ID} onSubmit={onSubmit} className="space-y-5">
         <p className="text-sm leading-relaxed text-text-secondary">
           Paste the link to your{" "}
-          <span className="font-medium text-text-primary">Instagram</span> reel
-          or post. You can submit up to{" "}
+          <span className="font-medium text-text-primary">{acceptedText}</span>.
+          You can submit up to{" "}
           <span className="font-medium text-text-primary">
             {maxSubmissionsPerAccount}
           </span>{" "}
           videos for this campaign, and each link can only be submitted once.
         </p>
 
-        <Field label="Instagram URL">
+        <Field label="Video URL">
           {(props, inputClassName) => (
             <div className="relative">
               <LinkIcon
@@ -92,7 +105,7 @@ export default function SubmitVideoModal({
                 required
                 value={videoLink}
                 onChange={(e) => onVideoLinkChange(e.target.value)}
-                placeholder="https://www.instagram.com/reel/..."
+                placeholder={accepted[0].placeholder}
               />
             </div>
           )}

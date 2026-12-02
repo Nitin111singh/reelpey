@@ -37,6 +37,7 @@ export interface Submission {
   userId: string;
   campaignId: string;
   videoLink: string;
+  platform?: "INSTAGRAM" | "YOUTUBE" | "FACEBOOK";
   status: "PENDING" | "APPROVED" | "REJECTED";
   views: number;
   earnings: number;
