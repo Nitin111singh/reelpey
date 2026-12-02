@@ -10,8 +10,9 @@ import { z } from "zod";
 export const initiateVerificationSchema = z.object({
   input: z
     .string()
-    .min(1, "Instagram username or URL is required")
+    .min(1, "Username or profile URL is required")
     .transform((val) => val.trim()),
+  platform: z.enum(["INSTAGRAM", "YOUTUBE", "FACEBOOK"]).default("INSTAGRAM"),
 });
 
 export const verifyAccountSchema = z.object({
@@ -25,9 +26,11 @@ export const deleteAccountSchema = z.object({
 // ── Response Types ─────────────────────────────────────────
 
 export type ManualVerificationStatus = "NONE" | "PENDING" | "APPROVED" | "REJECTED";
+export type SocialPlatform = "INSTAGRAM" | "YOUTUBE" | "FACEBOOK";
 
 export interface ConnectedAccountResponse {
   id: string;
+  platform: SocialPlatform;
   username: string;
   accountUrl: string;
   isVerified: boolean;
@@ -38,9 +41,12 @@ export interface ConnectedAccountResponse {
 
 export interface InitiateVerificationResponse {
   accountId: string;
+  platform: SocialPlatform;
   verificationCode: string;
   username: string;
   accountUrl: string;
+  /** Whether the server can check the code automatically (Instagram only for now). */
+  autoVerify: boolean;
   instructions: string;
 }
 
@@ -54,6 +60,7 @@ export interface VerifyAccountResponse {
 
 export interface AdminVerificationRequest {
   id: string;
+  platform: SocialPlatform;
   username: string;
   accountUrl: string;
   verificationCode: string;

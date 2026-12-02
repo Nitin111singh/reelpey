@@ -9,6 +9,7 @@ import {
   Instagram,
   LogOut,
   Megaphone,
+  Settings,
   ShieldCheck,
   Users,
 } from "lucide-react";
@@ -26,7 +27,8 @@ import Modal from "@/components/admin/Modal";
  *  /admin/dashboard                            → Campaigns
  *  /admin/dashboard/users                      → Users
  *  /admin/dashboard/campaign-requests          → Requests
- *  /admin/dashboard/instagram-verifications    → Instagram verifications
+ *  /admin/dashboard/instagram-verifications    → Account verifications
+ *  /admin/dashboard/settings                   → Settings (view-fetch credentials)
  */
 export default function AdminDashboardLayout({
   children,
@@ -45,8 +47,9 @@ export default function AdminDashboardLayout({
   const isIgVerificationsActive = pathname.startsWith(
     "/admin/dashboard/instagram-verifications"
   );
+  const isSettingsActive = pathname.startsWith("/admin/dashboard/settings");
   const isCampaignsActive =
-    !isUsersActive && !isRequestsActive && !isIgVerificationsActive;
+    !isUsersActive && !isRequestsActive && !isIgVerificationsActive && !isSettingsActive;
 
   const navItems = [
     {
@@ -69,9 +72,15 @@ export default function AdminDashboardLayout({
     },
     {
       icon: Instagram,
-      label: "Instagram Verifications",
+      label: "Account Verifications",
       active: isIgVerificationsActive,
       href: "/admin/dashboard/instagram-verifications",
+    },
+    {
+      icon: Settings,
+      label: "Settings",
+      active: isSettingsActive,
+      href: "/admin/dashboard/settings",
     },
   ];
 
@@ -135,9 +144,9 @@ export default function AdminDashboardLayout({
             }`}
           >
             <Icon className="h-5 w-5" aria-hidden="true" />
-            {/* Truncated so the four labels always fit a 320px screen. */}
+            {/* Truncated so the labels always fit a 320px screen. */}
             <span className="max-w-full truncate px-1 text-[10px] font-medium">
-              {label === "Instagram Verifications" ? "Verify" : label}
+              {label === "Account Verifications" ? "Verify" : label}
             </span>
           </button>
         ))}

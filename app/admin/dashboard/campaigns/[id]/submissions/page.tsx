@@ -20,8 +20,12 @@ import {
   Film,
   TrendingUp,
   Search,
+  Download,
+  RefreshCw,
 } from "lucide-react";
 import type { Submission } from "@/components/admin/types";
+import { calculateEarnings } from "@/lib/social-links";
+import { platformUi } from "@/components/icons/SocialPlatform";
 
 const LIMIT = 20;
 
@@ -36,7 +40,9 @@ interface CampaignInfo {
   name: string;
   images: string[];
   totalBudget: number;
+  /** Fee per 1M views. */
   feePerCreator: number;
+  maxEarningPerPostPerCreator: number;
 }
 
 interface CampaignStats {
@@ -71,6 +77,14 @@ export default function CampaignSubmissionsPage() {
   // inline stats edit: submissionId → { views, earnings }
   const [editing, setEditing] = useState<Record<string, { views: number; earnings: number }>>({});
   const [saving, setSaving] = useState<Record<string, boolean>>({});
+
+  // fetch-views: submissionId → loading / error message
+  const [fetchingViews, setFetchingViews] = useState<Record<string, boolean>>({});
+  const [rowError, setRowError] = useState<Record<string, string>>({});
+
+  // excel export
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState("");
 
   const load = useCallback(async (p: number, username: string) => {
     setIsLoading(true);
@@ -140,8 +154,67 @@ export default function CampaignSubmissionsPage() {
     }
   }
 
+  function earningsFor(views: number) {
+    if (!campaign) return 0;
+    return calculateEarnings(views, campaign.feePerCreator, campaign.maxEarningPerPostPerCreator ?? 0);
+  }
+
   function startEdit(s: Submission) {
     setEditing((prev) => ({ ...prev, [s.id]: { views: s.views ?? 0, earnings: s.earnings ?? 0 } }));
+  }
+
+  /** Typing views recalculates earnings; earnings stay editable afterwards. */
+  function setEditViews(id: string, views: number) {
+    setEditing((prev) => ({ ...prev, [id]: { views, earnings: earningsFor(views) } }));
+  }
+
+  async function handleFetchViews(s: Submission) {
+    setFetchingViews((prev) => ({ ...prev, [s.id]: true }));
+    setRowError((prev) => { const next = { ...prev }; delete next[s.id]; return next; });
+    try {
+      const res = await fetch(`/api/admin/submissions/${s.id}/fetch-views`, { method: "POST" });
+      const data = await res.json();
+      if (data.success) {
+        // Fill the editable fields; admin reviews and clicks Save.
+        setEditing((prev) => ({ ...prev, [s.id]: { views: data.data.views, earnings: data.data.earnings } }));
+      } else {
+        setRowError((prev) => ({ ...prev, [s.id]: data.error?.message || "Couldn't fetch views" }));
+      }
+    } catch {
+      setRowError((prev) => ({ ...prev, [s.id]: "Network error while fetching views" }));
+    } finally {
+      setFetchingViews((prev) => ({ ...prev, [s.id]: false }));
+    }
+  }
+
+  async function handleExport() {
+    setExporting(true);
+    setExportError("");
+    try {
+      const qs = new URLSearchParams();
+      if (usernameFilter) qs.set("username", usernameFilter);
+      const res = await fetch(`/api/admin/campaigns/${campaignId}/submissions/export?${qs}`);
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        setExportError(data?.error?.message || "Export failed");
+        return;
+      }
+      const blob = await res.blob();
+      const disposition = res.headers.get("Content-Disposition") ?? "";
+      const filename = disposition.match(/filename="([^"]+)"/)?.[1] ?? "submissions.xlsx";
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      setExportError("Network error during export");
+    } finally {
+      setExporting(false);
+    }
   }
 
   function cancelEdit(id: string) {
@@ -160,11 +233,17 @@ export default function CampaignSubmissionsPage() {
       });
       const data = await res.json();
       if (data.success) {
-        const updated = submissions.map((s) => s.id === id ? { ...s, ...vals } : s);
+        const saved = { views: data.data.submission.views, earnings: data.data.submission.earnings };
+        const updated = submissions.map((s) => s.id === id ? { ...s, ...saved } : s);
         setSubmissions(updated);
         recomputeStats(updated, total);
         cancelEdit(id);
+        setRowError((prev) => { const next = { ...prev }; delete next[id]; return next; });
+      } else {
+        setRowError((prev) => ({ ...prev, [id]: data.error?.message || "Save failed" }));
       }
+    } catch {
+      setRowError((prev) => ({ ...prev, [id]: "Network error while saving" }));
     } finally {
       setSaving((prev) => ({ ...prev, [id]: false }));
     }
@@ -203,10 +282,24 @@ export default function CampaignSubmissionsPage() {
               </div>
             </div>
           </div>
-          <span className="px-3 py-1 rounded-full bg-white/5 text-xs text-text-secondary font-medium shrink-0">
-            {total} total
-          </span>
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="px-3 py-1 rounded-full bg-white/5 text-xs text-text-secondary font-medium">
+              {total} total
+            </span>
+            <button
+              onClick={handleExport}
+              disabled={exporting || total === 0}
+              title={usernameFilter ? `Download submissions matching "${usernameFilter}" as Excel` : "Download all submissions as Excel"}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              {exporting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
+              Export Excel
+            </button>
+          </div>
         </div>
+        {exportError && (
+          <p className="px-6 pb-3 text-xs text-red-400">{exportError}</p>
+        )}
       </div>
 
       <div className="p-6 space-y-6">
@@ -276,7 +369,7 @@ export default function CampaignSubmissionsPage() {
                       <th className="px-4 py-3.5 font-medium text-center">Status</th>
                       <th className="px-4 py-3.5 font-medium text-center">Review</th>
                       <th className="px-4 py-3.5 font-medium text-right">Views</th>
-                      <th className="px-4 py-3.5 font-medium text-right">Earnings ($)</th>
+                      <th className="px-4 py-3.5 font-medium text-right">Earnings (₹)</th>
                       <th className="px-4 py-3.5 font-medium text-center">Edit Stats</th>
                       <th className="px-4 py-3.5 font-medium text-right">Submitted</th>
                     </tr>
@@ -289,6 +382,8 @@ export default function CampaignSubmissionsPage() {
                       const isEditing = !!editing[s.id];
                       const isSaving = !!saving[s.id];
                       const editVals = editing[s.id];
+                      const isFetching = !!fetchingViews[s.id];
+                      const pui = platformUi(s.platform);
 
                       return (
                         <tr key={s.id} className="hover:bg-white/[0.015] transition-colors">
@@ -320,18 +415,35 @@ export default function CampaignSubmissionsPage() {
                             </div>
                           </td>
 
-                          {/* Video link */}
+                          {/* Video link + fetch views */}
                           <td className="px-4 py-4">
-                            <a
-                              href={s.videoLink}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-violet-500/10 hover:bg-violet-500/20 text-violet-300 text-xs font-medium transition-all max-w-[180px] truncate"
-                              title={s.videoLink}
-                            >
-                              <ExternalLink className="w-3 h-3 shrink-0" />
-                              <span className="truncate">{s.videoLink}</span>
-                            </a>
+                            <div className="flex items-center gap-1.5">
+                              <span title={pui.label} className="shrink-0">
+                                <pui.Icon className={`w-3.5 h-3.5 ${pui.accent}`} />
+                              </span>
+                              <a
+                                href={s.videoLink}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-violet-500/10 hover:bg-violet-500/20 text-violet-300 text-xs font-medium transition-all max-w-[180px] truncate"
+                                title={s.videoLink}
+                              >
+                                <ExternalLink className="w-3 h-3 shrink-0" />
+                                <span className="truncate">{s.videoLink}</span>
+                              </a>
+                              <button
+                                onClick={() => handleFetchViews(s)}
+                                disabled={isFetching || isSaving}
+                                title="Fetch current views from the platform (you can edit before saving)"
+                                className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 text-[11px] font-semibold transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+                              >
+                                <RefreshCw className={`w-3 h-3 ${isFetching ? "animate-spin" : ""}`} />
+                                {isFetching ? "Fetching" : "Fetch views"}
+                              </button>
+                            </div>
+                            {rowError[s.id] && (
+                              <p className="mt-1 text-[11px] text-red-400 max-w-[300px]">{rowError[s.id]}</p>
+                            )}
                           </td>
 
                           {/* Status badge */}
@@ -371,10 +483,8 @@ export default function CampaignSubmissionsPage() {
                                 type="number"
                                 min={0}
                                 value={editVals.views}
-                                onChange={(e) =>
-                                  setEditing((prev) => ({ ...prev, [s.id]: { ...prev[s.id], views: Number(e.target.value) } }))
-                                }
-                                className="w-20 bg-white/5 border border-cyan-500/30 rounded-lg px-2 py-1 text-white text-xs text-right focus:outline-none focus:border-cyan-500/60"
+                                onChange={(e) => setEditViews(s.id, Math.max(0, Math.floor(Number(e.target.value) || 0)))}
+                                className="w-24 bg-white/5 border border-cyan-500/30 rounded-lg px-2 py-1 text-white text-xs text-right focus:outline-none focus:border-cyan-500/60"
                               />
                             ) : (
                               <div className="flex items-center justify-end gap-1 text-cyan-400 font-semibold text-xs">
@@ -392,10 +502,11 @@ export default function CampaignSubmissionsPage() {
                                 min={0}
                                 step={0.01}
                                 value={editVals.earnings}
+                                title="Auto-calculated from views × fee per 1M views. Edit to override."
                                 onChange={(e) =>
-                                  setEditing((prev) => ({ ...prev, [s.id]: { ...prev[s.id], earnings: Number(e.target.value) } }))
+                                  setEditing((prev) => ({ ...prev, [s.id]: { ...prev[s.id], earnings: Math.max(0, Number(e.target.value) || 0) } }))
                                 }
-                                className="w-20 bg-white/5 border border-emerald-500/30 rounded-lg px-2 py-1 text-white text-xs text-right focus:outline-none focus:border-emerald-500/60"
+                                className="w-24 bg-white/5 border border-emerald-500/30 rounded-lg px-2 py-1 text-white text-xs text-right focus:outline-none focus:border-emerald-500/60"
                               />
                             ) : (
                               <div className="flex items-center justify-end gap-1 text-emerald-400 font-semibold text-xs">

@@ -3,13 +3,13 @@
 import { useState } from "react";
 import Modal from "@/components/admin/Modal";
 import type { AdminVerificationRequest } from "@/types/instagram";
+import { platformUi } from "@/components/icons/SocialPlatform";
 import {
   CheckCircle2,
   XCircle,
   Loader2,
   User,
   Mail,
-  Instagram,
   Code,
   ExternalLink,
   StickyNote,
@@ -69,9 +69,10 @@ export default function InstagramVerificationDetailModal({
   });
 
   const isPending = verification.manualVerificationStatus === "PENDING";
+  const ui = platformUi(verification.platform);
 
   return (
-    <Modal onClose={onClose} title="Instagram Verification Request" wide>
+    <Modal onClose={onClose} title={`${ui.label} Verification Request`} wide>
       <div className="space-y-6 max-h-[70vh] overflow-y-auto pr-1">
         {/* Status & date */}
         <div className="flex items-center justify-between">
@@ -91,16 +92,16 @@ export default function InstagramVerificationDetailModal({
 
           <div className="flex items-start gap-3">
             <div className="flex items-center gap-2 min-w-[140px]">
-              <Instagram className="w-4 h-4 text-text-tertiary" />
+              <ui.Icon className="w-4 h-4 text-text-tertiary" />
               <span className="text-xs font-semibold text-text-tertiary uppercase tracking-wider">
-                Instagram
+                {ui.label}
               </span>
             </div>
             <a
               href={verification.accountUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm text-pink-400 hover:text-pink-300 inline-flex items-center gap-1"
+              className={`text-sm ${ui.accent} hover:text-white inline-flex items-center gap-1`}
             >
               @{verification.username}
               <ExternalLink className="w-3 h-3" />
@@ -112,14 +113,14 @@ export default function InstagramVerificationDetailModal({
             <div className="flex items-center gap-2 mb-2">
               <Code className="w-4 h-4 text-violet-400" />
               <span className="text-xs font-semibold text-violet-300 uppercase tracking-wider">
-                Verification Code to Find in Bio
+                Verification Code to Find on Profile
               </span>
             </div>
             <code className="text-xl font-mono font-bold text-violet-300">
               {verification.verificationCode}
             </code>
             <p className="text-xs text-text-tertiary mt-2">
-              Go to the Instagram profile above, open the bio, and confirm this code is present before approving.
+              Open the {ui.label} profile above, check the {ui.codeLocation}, and confirm this code is present before approving.
             </p>
           </div>
         </div>

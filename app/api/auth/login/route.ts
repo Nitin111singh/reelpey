@@ -4,7 +4,7 @@ import { fromZodError } from "zod-validation-error";
 import { loginSchema } from "@/types/auth";
 import authService from "@/service/auth/auth.service";
 import { successResponse, errorResponse } from "@/lib/api-response";
-import { rateLimit } from "@/lib/rate-limit";
+import { rateLimit, getClientIp } from "@/lib/rate-limit";
 import { AppError } from "@/lib/errors";
 
 /**
@@ -15,7 +15,7 @@ import { AppError } from "@/lib/errors";
 export async function POST(request: NextRequest) {
   try {
     // Rate limit by IP
-    const ip = request.headers.get("x-forwarded-for") ?? "unknown";
+    const ip = getClientIp(request);
     const rateLimitResult = rateLimit(`login:${ip}`, 5, 60_000);
     if (!rateLimitResult.success) {
       return errorResponse("Too many requests. Please try again later.", 429);

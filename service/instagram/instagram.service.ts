@@ -2,6 +2,12 @@ import crypto from "crypto";
 import prisma from "@/lib/prisma";
 import { AppError, ConflictError } from "@/lib/errors";
 import { getTokenExpiry } from "@/lib/token";
+import {
+  parseAccountInput,
+  AccountInputError,
+  PLATFORM_LABELS,
+  type SocialPlatform,
+} from "@/lib/social-links";
 import type {
   ConnectedAccountResponse,
   InitiateVerificationResponse,
@@ -18,112 +24,33 @@ class InstagramService {
     return `${this.CODE_PREFIX}-${randomDigits}`;
   }
 
-  extractUsername(input: string): string {
-    if (input.startsWith("@")) {
-      return input.slice(1).toLowerCase();
-    }
-
-    try {
-      let urlString = input;
-      if (!urlString.startsWith("http")) {
-        urlString = `https://${urlString}`;
-      }
-
-      const url = new URL(urlString);
-
-      if (
-        url.hostname === "instagram.com" ||
-        url.hostname === "www.instagram.com"
-      ) {
-        const pathParts = url.pathname.split("/").filter(Boolean);
-        if (pathParts.length > 0) {
-          const reserved = ["p", "reel", "reels", "stories", "explore", "accounts"];
-          if (!reserved.includes(pathParts[0].toLowerCase())) {
-            return pathParts[0].toLowerCase();
-          }
-        }
-      }
-    } catch {
-      // Not a valid URL, treat as username
-    }
-
-    const cleaned = input.trim().toLowerCase();
-    const usernameRegex = /^[a-z0-9._]{1,30}$/;
-    if (!usernameRegex.test(cleaned)) {
-      throw new AppError("Invalid Instagram username format", 400);
-    }
-
-    return cleaned;
-  }
-
   buildAccountUrl(username: string): string {
     return `https://www.instagram.com/${username}/`;
   }
 
   /**
-   * Guard: an Instagram username that is already VERIFIED by another user
-   * cannot be claimed/added/verified by anyone else.
+   * Guard: a handle (on a given platform) that is already VERIFIED by another
+   * user cannot be claimed/added/verified by anyone else.
    * Unverified accounts don't block others — only a verified one locks the handle.
    *
-   * @param username   normalized Instagram handle
+   * @param platform   social platform of the handle
+   * @param username   normalized handle
    * @param userId     the user attempting to claim it (excluded from the check)
    */
   private async assertNotClaimedByOther(
+    platform: SocialPlatform,
     username: string,
     userId: string,
   ): Promise<void> {
     const claimed = await prisma.connectedAccount.findFirst({
-      where: { username, isVerified: true, userId: { not: userId } },
+      where: { platform, username, isVerified: true, userId: { not: userId } },
       select: { id: true },
     });
 
     if (claimed) {
       throw new ConflictError(
-        "This Instagram account is already registered on Reelpey with another account.",
+        `This ${PLATFORM_LABELS[platform]} account is already registered on Reelpey with another account.`,
       );
-    }
-  }
-
-  /**
-   * Extract the Instagram media shortcode from a post/reel URL.
-   * Used to validate submission links and to dedupe (the same reel pasted
-   * with different query strings / scheme / www|m / trailing slash normalizes
-   * to the same shortcode).
-   *
-   * Returns the shortcode, or null when the input isn't a valid IG media URL
-   * (e.g. a profile link or a non-Instagram URL).
-   */
-  extractMediaShortcode(input: string): string | null {
-    try {
-      let urlString = input.trim();
-      if (!urlString.startsWith("http")) {
-        urlString = `https://${urlString}`;
-      }
-
-      const url = new URL(urlString);
-      const host = url.hostname.toLowerCase();
-      if (
-        host !== "instagram.com" &&
-        host !== "www.instagram.com" &&
-        host !== "m.instagram.com"
-      ) {
-        return null;
-      }
-
-      const pathParts = url.pathname.split("/").filter(Boolean);
-      const mediaTypes = ["reel", "reels", "p", "tv"];
-      if (pathParts.length < 2 || !mediaTypes.includes(pathParts[0].toLowerCase())) {
-        return null;
-      }
-
-      const shortcode = pathParts[1];
-      if (!/^[A-Za-z0-9_-]+$/.test(shortcode)) {
-        return null;
-      }
-
-      return shortcode;
-    } catch {
-      return null;
     }
   }
 
@@ -254,20 +181,28 @@ class InstagramService {
 
   async initiateVerification(
     userId: string,
-    input: string
+    input: string,
+    platform: SocialPlatform = "INSTAGRAM",
   ): Promise<InitiateVerificationResponse> {
-    const username = this.extractUsername(input);
-    const accountUrl = this.buildAccountUrl(username);
+    let username: string;
+    let accountUrl: string;
+    try {
+      ({ username, accountUrl } = parseAccountInput(platform, input));
+    } catch (e) {
+      if (e instanceof AccountInputError) throw new AppError(e.message, 400);
+      throw e;
+    }
+    const label = PLATFORM_LABELS[platform];
 
     // Block if this handle is already verified under a different account
-    await this.assertNotClaimedByOther(username, userId);
+    await this.assertNotClaimedByOther(platform, username, userId);
 
     const existing = await prisma.connectedAccount.findFirst({
-      where: { userId, username },
+      where: { userId, platform, username },
     });
 
     if (existing?.isVerified) {
-      throw new ConflictError("This Instagram account is already connected");
+      throw new ConflictError(`This ${label} account is already connected`);
     }
 
     const verificationCode = this.generateVerificationCode();
@@ -279,6 +214,7 @@ class InstagramService {
       account = await prisma.connectedAccount.update({
         where: { id: existing.id },
         data: {
+          accountUrl,
           verificationCode,
           codeExpiresAt,
           isVerified: false,
@@ -292,6 +228,7 @@ class InstagramService {
       account = await prisma.connectedAccount.create({
         data: {
           userId,
+          platform,
           username,
           accountUrl,
           verificationCode,
@@ -302,12 +239,21 @@ class InstagramService {
       });
     }
 
+    const where =
+      platform === "YOUTUBE"
+        ? "YouTube channel description"
+        : platform === "FACEBOOK"
+          ? "Facebook bio / page intro"
+          : "Instagram bio";
+
     return {
       accountId: account.id,
+      platform,
       verificationCode,
       username,
       accountUrl,
-      instructions: `Add "${verificationCode}" to your Instagram bio, then click Verify. Code expires in ${this.CODE_EXPIRY_MINUTES} minutes.`,
+      autoVerify: platform === "INSTAGRAM",
+      instructions: `Add "${verificationCode}" to your ${where}, then click Verify. Code expires in ${this.CODE_EXPIRY_MINUTES} minutes.`,
     };
   }
 
@@ -338,7 +284,16 @@ class InstagramService {
     }
 
     // Race guard: someone else may have verified this handle since it was added
-    await this.assertNotClaimedByOther(account.username, userId);
+    await this.assertNotClaimedByOther(account.platform as SocialPlatform, account.username, userId);
+
+    // YouTube / Facebook: no automatic check yet — admins verify manually.
+    if (account.platform !== "INSTAGRAM") {
+      return {
+        success: false,
+        message: `${PLATFORM_LABELS[account.platform as SocialPlatform]} accounts are verified manually. Keep the code on your profile and click 'Request Manual Review'.`,
+        requiresManualConfirmation: true,
+      };
+    }
 
     const bio = await this.fetchInstagramBio(account.username);
 
@@ -431,7 +386,7 @@ class InstagramService {
 
     return {
       success: false,
-      message: "Manual review request submitted. An admin will check your Instagram bio and approve or reject within 24 hours.",
+      message: `Manual review request submitted. An admin will check your ${PLATFORM_LABELS[account.platform as SocialPlatform]} profile and approve or reject within 24 hours.`,
       pendingAdminReview: true,
       account: this.formatAccount(updated),
     };
@@ -463,11 +418,15 @@ class InstagramService {
     page: number;
     limit: number;
     status?: string;
+    platform?: SocialPlatform;
   }): Promise<{ verifications: AdminVerificationRequest[]; total: number }> {
     const statusValues: Array<"PENDING" | "APPROVED" | "REJECTED"> = ["PENDING", "APPROVED", "REJECTED"];
-    const where = opts.status
-      ? { manualVerificationStatus: opts.status as "PENDING" | "APPROVED" | "REJECTED" }
-      : { manualVerificationStatus: { in: statusValues } };
+    const where = {
+      ...(opts.status
+        ? { manualVerificationStatus: opts.status as "PENDING" | "APPROVED" | "REJECTED" }
+        : { manualVerificationStatus: { in: statusValues } }),
+      ...(opts.platform ? { platform: opts.platform } : {}),
+    };
 
     const [verifications, total] = await Promise.all([
       prisma.connectedAccount.findMany({
@@ -507,7 +466,7 @@ class InstagramService {
 
     // Don't approve a handle that another user has already verified
     if (action === "APPROVED") {
-      await this.assertNotClaimedByOther(account.username, account.userId);
+      await this.assertNotClaimedByOther(account.platform as SocialPlatform, account.username, account.userId);
     }
 
     const updated = await prisma.connectedAccount.update({
@@ -527,6 +486,7 @@ class InstagramService {
 
   private formatAccount(account: {
     id: string;
+    platform: string;
     username: string;
     accountUrl: string;
     isVerified: boolean;
@@ -536,6 +496,7 @@ class InstagramService {
   }): ConnectedAccountResponse {
     return {
       id: account.id,
+      platform: account.platform as SocialPlatform,
       username: account.username,
       accountUrl: account.accountUrl,
       isVerified: account.isVerified,
@@ -547,6 +508,7 @@ class InstagramService {
 
   private formatAdminVerification(account: {
     id: string;
+    platform: string;
     username: string;
     accountUrl: string;
     verificationCode: string;
@@ -559,6 +521,7 @@ class InstagramService {
   }): AdminVerificationRequest {
     return {
       id: account.id,
+      platform: account.platform as SocialPlatform,
       username: account.username,
       accountUrl: account.accountUrl,
       verificationCode: account.verificationCode,

@@ -8,7 +8,8 @@ import { rateLimit } from "@/lib/rate-limit";
 
 /**
  * POST /api/instagram/initiate
- * Start Instagram account verification process.
+ * Start social account (Instagram / YouTube / Facebook) verification process.
+ * Body: { input: string, platform?: "INSTAGRAM" | "YOUTUBE" | "FACEBOOK" }
  */
 export async function POST(request: NextRequest) {
   try {
@@ -35,7 +36,8 @@ export async function POST(request: NextRequest) {
 
     const result = await instagramService.initiateVerification(
       userId,
-      parsed.data.input
+      parsed.data.input,
+      parsed.data.platform,
     );
 
     return successResponse(result, 201);
@@ -43,9 +45,8 @@ export async function POST(request: NextRequest) {
     if (error instanceof AppError) {
       return errorResponse(error.message, error.statusCode);
     }
-    console.error("Instagram initiate error:", error);
-    // Return more details in development
-    const message = error instanceof Error ? error.message : "An unexpected error occurred";
-    return errorResponse(message, 500);
+    console.error("Account initiate error:", error);
+    // Never send raw errors (DB/stack details) to the browser.
+    return errorResponse("An unexpected error occurred", 500);
   }
 }

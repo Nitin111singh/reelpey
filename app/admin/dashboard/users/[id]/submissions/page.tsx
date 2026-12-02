@@ -19,6 +19,7 @@ import {
   XCircle,
   Clock,
 } from "lucide-react";
+import { calculateEarnings } from "@/lib/social-links";
 
 const LIMIT = 20;
 
@@ -34,6 +35,8 @@ interface UserSubmission {
     name: string;
     images: string[];
     supportedPlatforms: string[];
+    feePerCreator: number;
+    maxEarningPerPostPerCreator: number;
   };
 }
 
@@ -262,7 +265,14 @@ export default function AdminUserSubmissionsPage() {
                                 onChange={(e) =>
                                   setEditing((prev) => ({
                                     ...prev,
-                                    [s.id]: { ...prev[s.id], views: Number(e.target.value) },
+                                    // Views drive earnings (fee per 1M views, capped per post); earnings stay editable.
+                                    [s.id]: (() => {
+                                      const views = Math.max(0, Math.floor(Number(e.target.value) || 0));
+                                      return {
+                                        views,
+                                        earnings: calculateEarnings(views, s.campaign.feePerCreator, s.campaign.maxEarningPerPostPerCreator),
+                                      };
+                                    })(),
                                   }))
                                 }
                                 className="w-24 bg-white/5 border border-cyan-500/30 rounded-lg px-2 py-1 text-white text-xs text-right focus:outline-none focus:border-cyan-500/60"

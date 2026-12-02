@@ -106,6 +106,8 @@ export interface JwtPayload {
   userId: string;
   email: string;
   role: string;
+  /** Must equal users.tokenVersion; older tokens are rejected. */
+  tv?: number;
 }
 
 export interface AuthResponse {

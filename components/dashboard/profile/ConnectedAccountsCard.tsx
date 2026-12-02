@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Instagram,
+  Link2,
   Plus,
   CheckCircle,
   Clock,
@@ -12,6 +12,7 @@ import {
   HourglassIcon,
 } from "lucide-react";
 import type { ConnectedAccount } from "@/components/dashboard/types";
+import { platformUi } from "@/components/icons/SocialPlatform";
 
 interface ConnectedAccountsCardProps {
   connectedAccounts: ConnectedAccount[];
@@ -31,8 +32,8 @@ export default function ConnectedAccountsCard({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-6">
         <div className="flex items-center gap-2 text-white font-bold">
-          <div className="w-6 h-6 rounded bg-linear-to-br from-purple-500 via-pink-500 to-orange-500 flex items-center justify-center shrink-0">
-            <Instagram className="w-4 h-4 text-white" />
+          <div className="w-6 h-6 rounded bg-brand flex items-center justify-center shrink-0">
+            <Link2 className="w-4 h-4 text-white" />
           </div>
           <span className="text-sm sm:text-base">Connected Accounts</span>
           {connectedAccounts.filter((a) => a.isVerified).length > 0 && (
@@ -46,7 +47,7 @@ export default function ConnectedAccountsCard({
           className="flex items-center justify-center gap-2 bg-brand hover:bg-brand-strong text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors w-full sm:w-auto"
         >
           <Plus className="w-4 h-4" />
-          Add Instagram
+          Add Account
         </button>
       </div>
 
@@ -58,13 +59,13 @@ export default function ConnectedAccountsCard({
       ) : connectedAccounts.length === 0 ? (
         <div className="border border-dashed border-white/10 rounded-xl p-6 sm:p-8 flex flex-col items-center justify-center text-center">
           <div className="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center mb-4 text-text-tertiary">
-            <Instagram className="w-6 h-6" />
+            <Link2 className="w-6 h-6" />
           </div>
           <p className="text-white font-medium mb-1 text-sm sm:text-base">
-            No Instagram accounts connected
+            No accounts connected
           </p>
           <p className="text-xs sm:text-sm text-text-tertiary mb-4">
-            Connect your Instagram account to start participating in campaigns
+            Connect your Instagram, YouTube or Facebook account to start participating in campaigns
           </p>
           <button
             onClick={onAddAccount}
@@ -76,13 +77,18 @@ export default function ConnectedAccountsCard({
         </div>
       ) : (
         <div className="space-y-3">
-          {connectedAccounts.map((account) => (
+          {connectedAccounts.map((account) => {
+            const ui = platformUi(account.platform);
+            return (
             <div
               key={account.id}
               className="flex items-center gap-3 sm:gap-4 bg-surface-1 border border-line rounded-xl px-3 sm:px-4 py-3 group hover:border-white/10 transition-colors"
             >
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-linear-to-br from-purple-500 via-pink-500 to-orange-500 flex items-center justify-center shrink-0">
-                <Instagram className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+              <div
+                className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full ${ui.gradient} flex items-center justify-center shrink-0`}
+                title={ui.label}
+              >
+                <ui.Icon className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
@@ -101,7 +107,7 @@ export default function ConnectedAccountsCard({
                       Verified
                     </span>
                   ) : account.manualVerificationStatus === "PENDING" ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-400 text-xs font-medium" title="Admin is reviewing your Instagram bio">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-400 text-xs font-medium" title={`Admin is reviewing your ${ui.codeLocation}`}>
                       <HourglassIcon className="w-3 h-3" />
                       Under Review
                     </span>
@@ -121,7 +127,7 @@ export default function ConnectedAccountsCard({
                   {account.isVerified && account.verifiedAt
                     ? `Verified on ${new Date(account.verifiedAt).toLocaleDateString()}`
                     : account.manualVerificationStatus === "PENDING"
-                    ? "Awaiting admin review — keep the code in your bio"
+                    ? `Awaiting admin review — keep the code in your ${ui.codeLocation}`
                     : account.manualVerificationStatus === "REJECTED"
                     ? "Verification rejected — please re-add the code and try again"
                     : `Added on ${new Date(account.createdAt).toLocaleDateString()}`}
@@ -135,7 +141,8 @@ export default function ConnectedAccountsCard({
                 <Trash2 className="w-4 h-4" />
               </button>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

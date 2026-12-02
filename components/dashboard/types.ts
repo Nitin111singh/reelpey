@@ -2,6 +2,7 @@ export type Tab = "profile" | "campaigns" | "submissions";
 
 export interface ConnectedAccount {
   id: string;
+  platform: "INSTAGRAM" | "YOUTUBE" | "FACEBOOK";
   username: string;
   accountUrl: string;
   isVerified: boolean;

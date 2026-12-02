@@ -5,15 +5,16 @@ import prisma from "@/lib/prisma";
 import { successResponse, errorResponse } from "@/lib/api-response";
 import { requireAuth } from "@/lib/auth";
 import { AppError, NotFoundError } from "@/lib/errors";
-import instagramService from "@/service/instagram/instagram.service";
+import { parseVideoLink, PLATFORM_LABELS } from "@/lib/social-links";
 
 const submitSchema = z.object({
   videoLink: z
     .string()
+    .trim()
     .url("Please provide a valid video URL")
     .min(1, "Video link is required")
-    .refine((v) => instagramService.extractMediaShortcode(v) !== null, {
-      message: "Please submit a valid Instagram post or reel link.",
+    .refine((v) => parseVideoLink(v) !== null, {
+      message: "Please submit a valid Instagram reel/post, YouTube video/short, or Facebook reel/video link.",
     }),
 });
 
@@ -39,8 +40,19 @@ export async function POST(
     const body = await request.json();
     const { videoLink } = submitSchema.parse(body);
 
-    // Normalize to the Instagram media shortcode (validated by the schema above)
-    const mediaShortcode = instagramService.extractMediaShortcode(videoLink)!;
+    // Normalize to a platform-specific media key (validated by the schema above)
+    const parsed = parseVideoLink(videoLink)!;
+    const mediaShortcode = parsed.mediaKey;
+
+    if (!campaign.supportedPlatforms.includes(parsed.platform)) {
+      const allowed = campaign.supportedPlatforms
+        .map((p) => PLATFORM_LABELS[p as keyof typeof PLATFORM_LABELS] ?? p)
+        .join(", ");
+      return errorResponse(
+        `This campaign doesn't accept ${PLATFORM_LABELS[parsed.platform]} links. Supported: ${allowed}.`,
+        422,
+      );
+    }
 
     // Reject duplicate links for THIS user only — a different user pasting the
     // same reel earlier must never block the real owner from submitting it.
@@ -71,6 +83,7 @@ export async function POST(
           userId,
           campaignId: id,
           videoLink,
+          platform: parsed.platform,
           mediaShortcode,
         },
       });

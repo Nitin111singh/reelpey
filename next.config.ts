@@ -18,6 +18,10 @@ const r2Host = (() => {
 const nextConfig: NextConfig = {
   poweredByHeader: false,
 
+  // Used only by the admin Excel export route; load it from node_modules at
+  // runtime instead of bundling it.
+  serverExternalPackages: ["exceljs"],
+
   images: {
     // AVIF first, WebP fallback — both are far smaller than the source PNG/JPEG.
     formats: ["image/avif", "image/webp"],
@@ -45,6 +49,16 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          // Browsers only talk to the site over HTTPS for 2 years.
+          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+          // Conservative CSP: blocks plugins, <base> hijacking, form posts to
+          // other sites and framing by other origins, without restricting
+          // scripts/styles (which would need nonces for Next.js inline code).
+          {
+            key: "Content-Security-Policy",
+            value: "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+          },
         ],
       },
       {
