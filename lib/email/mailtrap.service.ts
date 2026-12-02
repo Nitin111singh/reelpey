@@ -7,7 +7,7 @@ import type { IEmailService } from "./email-service.interface";
  * Mailtrap email service — using API token (nodemailer transport)
  */
 export class MailtrapEmailService implements IEmailService {
-  private transporter: nodemailer.Transporter;
+  private transporter: ReturnType<typeof nodemailer.createTransport>;
   private from: { address: string; name: string };
 
   constructor() {
