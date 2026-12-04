@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 // Define the shape of our user
 export interface User {
   id: string;
-  username: string;
+  username: string | null;
   email: string;
   phoneNumber?: string | null;
   upiId?: string | null;

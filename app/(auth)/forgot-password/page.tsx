@@ -93,7 +93,7 @@ export default function ForgotPasswordPage() {
         <div className="space-y-5">
           {serverError && <AuthError>{serverError}</AuthError>}
 
-          <form onSubmit={handleSubmit} noValidate className="space-y-5">
+          <form suppressHydrationWarning onSubmit={handleSubmit} noValidate className="space-y-5">
             <Field label="Email address" error={error ?? undefined}>
               {(props, inputClassName) => (
                 <input

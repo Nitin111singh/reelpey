@@ -24,7 +24,17 @@ export async function GET(
 
     const where = {
       campaignId: id,
-      ...(username ? { user: { username: { contains: username, mode: "insensitive" as const } } } : {}),
+      // Matches the public username or the email (admins often search by email).
+        ...(username
+          ? {
+              user: {
+                OR: [
+                  { username: { contains: username, mode: "insensitive" as const } },
+                  { email: { contains: username, mode: "insensitive" as const } },
+                ],
+              },
+            }
+          : {}),
     };
 
     const [submissions, total] = await prisma.$transaction([

@@ -31,7 +31,17 @@ export async function GET(
     const submissions = await prisma.campaignSubmission.findMany({
       where: {
         campaignId: id,
-        ...(username ? { user: { username: { contains: username, mode: "insensitive" as const } } } : {}),
+        // Matches the public username or the email (admins often search by email).
+        ...(username
+          ? {
+              user: {
+                OR: [
+                  { username: { contains: username, mode: "insensitive" as const } },
+                  { email: { contains: username, mode: "insensitive" as const } },
+                ],
+              },
+            }
+          : {}),
       },
       orderBy: { createdAt: "desc" },
       include: {
@@ -62,7 +72,7 @@ export async function GET(
     submissions.forEach((s, i) => {
       const row = ws.addRow({
         n: i + 1,
-        user: s.user.username,
+        user: s.user.username ?? "",
         email: s.user.email,
         phone: s.user.phoneNumber ?? "",
         upi: s.user.upiId ?? "",

@@ -26,6 +26,10 @@ const SITE_URL = process.env.APP_URL ?? "https://reelpey.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  // Stop mobile Safari (and some Android browsers) from rewriting numbers,
+  // dates and emails into links before React hydrates. That rewrite changes
+  // the HTML and causes hydration errors on phones only.
+  formatDetection: { telephone: false, date: false, email: false, address: false },
   title: {
     default: "Reelpey | Performance-Based Creator Marketing Platform",
     template: "%s | Reelpey",
@@ -79,7 +83,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    // suppressHydrationWarning: browsers (e.g. Chrome on iOS adds
+    // __gcrremoteframetoken) tag <html> before React hydrates. Attributes of
+    // this element only; mismatches deeper in the tree are still reported.
+    <html lang="en" className="dark" suppressHydrationWarning>
       {/*
         Browser extensions (password managers, Grammarly, dark-mode tools)
         inject attributes into <body> before React hydrates, which React then

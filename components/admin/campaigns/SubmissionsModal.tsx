@@ -163,9 +163,9 @@ export default function SubmissionsModal({ campaign, onClose }: SubmissionsModal
                         <td className="px-3 py-3.5">
                           <div className="flex items-center gap-2">
                             <div className="w-7 h-7 rounded-full bg-gradient-to-br from-violet-500/30 to-cyan-500/30 flex items-center justify-center shrink-0 text-xs font-bold text-white">
-                              {s.user.username.charAt(0).toUpperCase()}
+                              {(s.user.username ?? "?").charAt(0).toUpperCase()}
                             </div>
-                            <span className="text-white font-medium truncate max-w-[100px] text-xs">@{s.user.username}</span>
+                            <span className="text-white font-medium truncate max-w-[100px] text-xs">{s.user.username ? `@${s.user.username}` : "No username yet"}</span>
                           </div>
                         </td>
 

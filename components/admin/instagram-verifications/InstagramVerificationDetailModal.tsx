@@ -87,7 +87,7 @@ export default function InstagramVerificationDetailModal({
 
         {/* Details */}
         <div className="space-y-4">
-          <DetailItem icon={User} label="Creator" value={verification.user.username} />
+          <DetailItem icon={User} label="Creator" value={verification.user.username ?? verification.user.email} />
           <DetailItem icon={Mail} label="Email" value={verification.user.email} />
 
           <div className="flex items-start gap-3">

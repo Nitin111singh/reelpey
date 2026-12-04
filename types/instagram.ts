@@ -71,7 +71,7 @@ export interface AdminVerificationRequest {
   updatedAt: string;
   user: {
     id: string;
-    username: string;
+    username: string | null;
     email: string;
   };
 }

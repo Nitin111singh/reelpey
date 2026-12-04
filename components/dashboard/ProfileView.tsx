@@ -20,6 +20,7 @@ interface ProfileViewProps {
   onDeleteAccount: (id: string) => void;
   onPhoneUpdated?: (phone: string | null) => void;
   onUpiUpdated?: (upiId: string | null) => void;
+  onUsernameUpdated?: (username: string) => void;
 }
 
 export default function ProfileView({
@@ -30,6 +31,7 @@ export default function ProfileView({
   onDeleteAccount,
   onPhoneUpdated,
   onUpiUpdated,
+  onUsernameUpdated,
 }: ProfileViewProps) {
   return (
     <div className="max-w-5xl mx-auto p-4 sm:p-6 md:p-8 space-y-4 sm:space-y-6">
@@ -55,6 +57,7 @@ export default function ProfileView({
         user={user}
         onPhoneUpdated={onPhoneUpdated}
         onUpiUpdated={onUpiUpdated}
+        onUsernameUpdated={onUsernameUpdated}
       />
     </div>
   );

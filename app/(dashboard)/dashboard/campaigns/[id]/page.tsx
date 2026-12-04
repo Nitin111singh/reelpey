@@ -17,6 +17,7 @@ import CampaignProgress from "@/components/dashboard/campaigns/CampaignProgress"
 import LinkifiedText from "@/components/LinkifiedText";
 import SubmitVideoModal from "@/components/dashboard/campaigns/SubmitVideoModal";
 import SubmitCTA from "@/components/dashboard/campaigns/SubmitCTA";
+import Leaderboard from "@/components/leaderboard/Leaderboard";
 
 interface CampaignDetail {
   id: string;
@@ -216,6 +217,13 @@ export default function CampaignDetailPage() {
             className="text-text-primary leading-relaxed whitespace-pre-wrap text-sm sm:text-base"
           />
         </div>
+
+        <Leaderboard
+          campaignId={campaign.id}
+          title="Top earners"
+          subtitle="Top 10 creators in this campaign · refreshes every minute"
+          emptyText="No earnings in this campaign yet. Submit a video to claim the top spot!"
+        />
 
         <SubmitCTA
           maxEarningPerPostPerCreator={campaign.maxEarningPerPostPerCreator}

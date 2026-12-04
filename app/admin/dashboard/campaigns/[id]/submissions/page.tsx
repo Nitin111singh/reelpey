@@ -327,7 +327,7 @@ export default function CampaignSubmissionsPage() {
             type="text"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Filter by username…"
+            placeholder="Filter by username or email…"
             className="w-full bg-white/5 border border-white/8 rounded-xl pl-9 pr-4 py-2.5 text-sm text-white placeholder:text-text-tertiary focus:outline-none focus:border-white/20 transition-colors"
           />
           {searchInput && (
@@ -399,10 +399,10 @@ export default function CampaignSubmissionsPage() {
                               className="flex items-center gap-2.5 hover:opacity-80 transition-opacity"
                             >
                               <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-500/30 to-cyan-500/30 flex items-center justify-center shrink-0 text-xs font-bold text-white">
-                                {s.user.username.charAt(0).toUpperCase()}
+                                {(s.user.username ?? "?").charAt(0).toUpperCase()}
                               </div>
                               <span className="text-white font-medium truncate max-w-[120px] text-xs">
-                                @{s.user.username}
+                                {s.user.username ? `@${s.user.username}` : "No username yet"}
                               </span>
                             </button>
                           </td>

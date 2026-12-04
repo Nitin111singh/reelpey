@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { ensureUsername } from "@/service/user/username.service";
 import authRegistry from "./auth.registry";
 import { AuthenticationError, ConflictError, AppError } from "@/lib/errors";
 import { generateSecureToken, getTokenExpiry } from "@/lib/token";
@@ -18,7 +19,8 @@ import type {
 class AuthService {
   /**
    * Register a new user.
-   * Creates user with username = email, sends verification email.
+   * Creates user WITHOUT a username (it's assigned on first successful login,
+   * so unverified accounts never get a public handle), sends verification email.
    * Phone number is NOT collected at signup — it can be added later via profile.
    */
   async register(input: SignupInput): Promise<AuthResponse> {
@@ -41,10 +43,9 @@ class AuthService {
     const emailToken = generateSecureToken();
     const tokenExpiry = getTokenExpiry(24 * 60); // 24 hours
 
-    // Create user — username defaults to email, no phone number at signup
+    // Create user — no username or phone number at signup
     const user = await prisma.user.create({
       data: {
-        username: input.email,
         email: input.email,
         password: hashedPassword,
         emailVerificationToken: emailToken,
@@ -181,6 +182,9 @@ class AuthService {
       );
     }
 
+    // First successful login: assign the random public handle (one-time write).
+    const username = await ensureUsername(user.id, user.username);
+
     const payload: JwtPayload = {
       userId: user.id,
       email: user.email,
@@ -192,7 +196,7 @@ class AuthService {
     return {
       user: {
         id: user.id,
-        username: user.username,
+        username,
         email: user.email,
         phoneNumber: user.phoneNumber,
         upiId: user.upiId,

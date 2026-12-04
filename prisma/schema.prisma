@@ -22,7 +22,11 @@ enum Platform {
 
 model User {
   id                     String               @id @default(uuid())
-  username               String               @unique
+  /// Public handle shown on leaderboards. NULL until the first successful login
+  /// (verified users only), then a random "creator_xxxxxx" the user may rename.
+  username               String?              @unique
+  /// How many times the user has renamed their handle (max MAX_USERNAME_CHANGES).
+  usernameChangeCount    Int                  @default(0)
   email                  String               @unique
   phoneNumber            String?
   upiId                  String?
