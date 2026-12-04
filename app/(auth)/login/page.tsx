@@ -198,7 +198,7 @@ export default function LoginPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-5">
+        <form suppressHydrationWarning onSubmit={handleSubmit} noValidate className="space-y-5">
           <Field label="Email address" error={errors.email}>
             {(props, inputClassName) => (
               <input

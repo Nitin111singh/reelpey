@@ -6,6 +6,7 @@ import DashboardSidebar from "@/components/dashboard/DashboardSidebar";
 import ProfileView from "@/components/dashboard/ProfileView";
 import CampaignsView from "@/components/dashboard/CampaignsView";
 import SubmissionsView from "@/components/dashboard/SubmissionsView";
+import LeaderboardView from "@/components/dashboard/LeaderboardView";
 import LogoutModal from "@/components/dashboard/LogoutModal";
 import AddSocialAccountModal from "@/components/AddSocialAccountModal";
 import type { Tab, ConnectedAccount } from "@/components/dashboard/types";
@@ -19,7 +20,7 @@ export default function DashboardPage() {
   // detail page (or a refresh / shared link) lands on the right tab.
   useEffect(() => {
     const tab = new URLSearchParams(window.location.search).get("tab");
-    if (tab === "campaigns" || tab === "submissions" || tab === "profile") {
+    if (tab === "campaigns" || tab === "submissions" || tab === "leaderboard" || tab === "profile") {
       setActiveTab(tab);
     }
   }, []);
@@ -53,6 +54,10 @@ export default function DashboardPage() {
 
   const handleUpiUpdated = (upiId: string | null) => {
     if (authUser) login({ ...authUser, upiId });
+  };
+
+  const handleUsernameUpdated = (username: string) => {
+    if (authUser) login({ ...authUser, username });
   };
 
   const fetchConnectedAccounts = useCallback(async () => {
@@ -111,10 +116,12 @@ export default function DashboardPage() {
             onDeleteAccount={handleDeleteAccount}
             onPhoneUpdated={handlePhoneUpdated}
             onUpiUpdated={handleUpiUpdated}
+            onUsernameUpdated={handleUsernameUpdated}
           />
         )}
         {activeTab === "campaigns" && <CampaignsView />}
         {activeTab === "submissions" && <SubmissionsView />}
+        {activeTab === "leaderboard" && <LeaderboardView />}
       </main>
 
       {/* ─── MODALS ─── */}

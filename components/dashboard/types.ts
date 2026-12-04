@@ -1,4 +1,4 @@
-export type Tab = "profile" | "campaigns" | "submissions";
+export type Tab = "profile" | "campaigns" | "submissions" | "leaderboard";
 
 export interface ConnectedAccount {
   id: string;

@@ -517,7 +517,7 @@ class InstagramService {
     reviewedAt: Date | null;
     createdAt: Date;
     updatedAt: Date;
-    user: { id: string; username: string; email: string };
+    user: { id: string; username: string | null; email: string };
   }): AdminVerificationRequest {
     return {
       id: account.id,

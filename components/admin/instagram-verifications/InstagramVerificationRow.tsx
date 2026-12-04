@@ -51,7 +51,7 @@ export default function InstagramVerificationRow({ verification, onClick }: Prop
 
       {/* User */}
       <div className="min-w-0">
-        <p className="text-sm text-text-primary truncate">{verification.user.username}</p>
+        <p className="text-sm text-text-primary truncate">{verification.user.username ?? verification.user.email}</p>
         <p className="text-xs text-text-tertiary truncate">{verification.user.email}</p>
       </div>
 

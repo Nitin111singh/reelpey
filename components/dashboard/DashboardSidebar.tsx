@@ -9,6 +9,7 @@ import {
   User,
   LogOut,
   Settings,
+  Trophy,
   type LucideIcon,
 } from "lucide-react";
 import type { Tab } from "@/components/dashboard/types";
@@ -99,6 +100,11 @@ export default function DashboardSidebar({
             isActive={activeTab === "submissions"}
             onClick={() => onTabChange("submissions")}
           />
+          <SidebarIcon
+            icon={Trophy}
+            isActive={activeTab === "leaderboard"}
+            onClick={() => onTabChange("leaderboard")}
+          />
           <SidebarIcon icon={Wallet} isActive={false} />
           <SidebarIcon
             icon={User}
@@ -142,6 +148,12 @@ export default function DashboardSidebar({
             label="Submissions"
             isActive={activeTab === "submissions"}
             onClick={() => onTabChange("submissions")}
+          />
+          <BottomNavItem
+            icon={Trophy}
+            label="Leaderboard"
+            isActive={activeTab === "leaderboard"}
+            onClick={() => onTabChange("leaderboard")}
           />
           <BottomNavItem
             icon={User}

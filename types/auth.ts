@@ -113,7 +113,8 @@ export interface JwtPayload {
 export interface AuthResponse {
   user: {
     id: string;
-    username: string;
+    /** NULL until the first successful login. */
+    username: string | null;
     email: string;
     phoneNumber: string | null;
     upiId: string | null;

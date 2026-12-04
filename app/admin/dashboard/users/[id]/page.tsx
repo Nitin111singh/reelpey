@@ -23,7 +23,7 @@ import {
 
 interface AdminUserDetail {
   id: string;
-  username: string;
+  username: string | null;
   email: string;
   phoneNumber: string | null;
   upiId: string | null;
@@ -111,14 +111,14 @@ export default function AdminUserDetailPage() {
         <div className="bg-surface-1 border border-line rounded-2xl p-8 flex items-start gap-6">
           <div className="w-20 h-20 rounded-full bg-linear-to-br from-violet-500/30 to-cyan-500/30 flex flex-col items-center justify-center shrink-0">
             <span className="text-2xl font-bold text-white">
-              {user.username.charAt(0).toUpperCase()}
+              {(user.username ?? "?").charAt(0).toUpperCase()}
             </span>
           </div>
 
           <div className="flex-1 space-y-4">
             <div className="flex items-center justify-between">
               <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-                @{user.username}
+                {user.username ? `@${user.username}` : "No username yet"}
                 {user.isEmailVerified ? (
                   <span title="Email Verified"><CheckCircle2 className="w-5 h-5 text-emerald-400" /></span>
                 ) : (

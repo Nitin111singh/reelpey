@@ -103,7 +103,7 @@ export default function CampaignRequestForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+    <form suppressHydrationWarning onSubmit={handleSubmit} className="space-y-4" noValidate>
       <Field label="Full name" error={errors.fullName}>
         {(props, inputClassName) => (
           <input

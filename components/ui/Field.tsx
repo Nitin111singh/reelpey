@@ -41,6 +41,7 @@ interface FieldProps {
       id: string;
       "aria-invalid": boolean;
       "aria-describedby": string | undefined;
+      suppressHydrationWarning: true;
     },
     inputClassName: string
   ) => React.ReactNode;
@@ -84,6 +85,10 @@ export default function Field({
           id,
           "aria-invalid": Boolean(error),
           "aria-describedby": hasMessage ? messageId : undefined,
+          // Browsers' autofill (e.g. Chrome on iOS adds __gcruniqueid) tags
+          // inputs before React hydrates. Ignore attribute diffs on this
+          // element only; content mismatches are still reported.
+          suppressHydrationWarning: true,
         },
         inputClasses(Boolean(error))
       )}

@@ -4,7 +4,7 @@ export type AdminTab = "campaigns" | "users" | "campaign-requests";
 
 export interface AdminUser {
   id: string;
-  username: string;
+  username: string | null;
   email: string;
   phoneNumber: string | null;
   role: string;
@@ -44,7 +44,7 @@ export interface Submission {
   createdAt: string;
   user: {
     id: string;
-    username: string;
+    username: string | null;
     email: string;
     phoneNumber: string | null;
   };

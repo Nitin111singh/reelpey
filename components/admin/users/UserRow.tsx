@@ -30,12 +30,12 @@ export default function UserRow({ user: u }: UserRowProps) {
       {/* ── User ── */}
       <div className="flex items-center gap-3 min-w-0">
         <div className="w-9 h-9 rounded-full bg-linear-to-br from-violet-500/40 to-cyan-500/40 flex items-center justify-center text-sm font-bold text-white shrink-0">
-          {u.username.charAt(0).toUpperCase()}
+          {(u.username ?? "?").charAt(0).toUpperCase()}
         </div>
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
             <p className="text-sm font-semibold text-white truncate">
-              @{u.username}
+              {u.username ? `@${u.username}` : "No username yet"}
             </p>
             {u.isEmailVerified ? (
               <span title="Email verified">

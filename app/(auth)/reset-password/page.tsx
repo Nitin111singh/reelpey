@@ -120,7 +120,7 @@ function ResetPasswordContent() {
         <div className="space-y-5">
           {serverError && <AuthError>{serverError}</AuthError>}
 
-          <form onSubmit={handleSubmit} noValidate className="space-y-5">
+          <form suppressHydrationWarning onSubmit={handleSubmit} noValidate className="space-y-5">
             <div>
               <Field label="New password" error={errors.password}>
                 {(props) => (

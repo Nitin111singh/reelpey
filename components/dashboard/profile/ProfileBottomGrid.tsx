@@ -1,6 +1,7 @@
 "use client";
 
-import { User, Copy, Trash2 } from "lucide-react";
+import { User, Trash2 } from "lucide-react";
+import UsernameCard from "@/components/dashboard/profile/UsernameCard";
 import PhoneNumberCard from "@/components/dashboard/profile/PhoneNumberCard";
 import PaymentMethodCard from "@/components/dashboard/profile/PaymentMethodCard";
 
@@ -13,12 +14,14 @@ interface ProfileBottomGridProps {
   };
   onPhoneUpdated?: (phone: string | null) => void;
   onUpiUpdated?: (upiId: string | null) => void;
+  onUsernameUpdated?: (username: string) => void;
 }
 
 export default function ProfileBottomGrid({
   user,
   onPhoneUpdated,
   onUpiUpdated,
+  onUsernameUpdated,
 }: ProfileBottomGridProps) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
@@ -28,7 +31,7 @@ export default function ProfileBottomGrid({
       />
       <PaymentMethodCard upiId={user.upiId} onUpiUpdated={onUpiUpdated} />
       <LoginMethodsCard email={user.email} />
-      <UsernameCard username={user.username} />
+      <UsernameCard username={user.username} onUsernameUpdated={onUsernameUpdated} />
     </div>
   );
 }
@@ -66,38 +69,6 @@ function LoginMethodsCard({ email }: { email: string }) {
           </button>
         </div>
       </div>
-    </div>
-  );
-}
-
-/* ── Username ── */
-function UsernameCard({ username }: { username: string }) {
-  return (
-    <div className="bg-surface-2 border border-line rounded-2xl p-4 sm:p-6">
-      <h3 className="text-base sm:text-lg font-bold text-white mb-4 sm:mb-6">
-        Username
-      </h3>
-      <div className="flex items-center bg-surface-1 border border-line rounded-xl px-3 sm:px-4 py-3 mb-4">
-        <span className="text-amber-500 mr-2 sm:mr-3 shrink-0">🔒</span>
-        <input
-          type="text"
-          readOnly
-          value={username}
-          className="bg-transparent border-none outline-none text-white text-sm w-full"
-        />
-        <button
-          type="button"
-          aria-label="Copy username"
-          className="-my-2 flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-brand-soft transition-colors hover:bg-white/5 hover:text-white"
-        >
-          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-          <span className="hidden sm:inline">Copy</span>
-        </button>
-      </div>
-      <p className="text-xs text-text-tertiary leading-relaxed">
-        ℹ️ Your username cannot be changed once set. It is used for your referral
-        link and profile URL.
-      </p>
     </div>
   );
 }
