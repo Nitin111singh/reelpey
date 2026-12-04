@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import dynamic from "next/dynamic";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 
@@ -102,6 +103,7 @@ export default function RootLayout({
           {children}
           <ContactWidget />
         </AuthProvider>
+        <Analytics />
       </body>
     </html>
   );
