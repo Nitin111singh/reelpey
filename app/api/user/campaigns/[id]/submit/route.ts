@@ -6,6 +6,7 @@ import { successResponse, errorResponse } from "@/lib/api-response";
 import { requireAuth } from "@/lib/auth";
 import { AppError, NotFoundError } from "@/lib/errors";
 import { parseVideoLink, PLATFORM_LABELS } from "@/lib/social-links";
+import { resolveVideoLink } from "@/lib/resolve-video-link";
 
 const submitSchema = z.object({
   videoLink: z
@@ -40,8 +41,10 @@ export async function POST(
     const body = await request.json();
     const { videoLink } = submitSchema.parse(body);
 
-    // Normalize to a platform-specific media key (validated by the schema above)
-    const parsed = parseVideoLink(videoLink)!;
+    // Normalize to a platform-specific media key (validated by the schema above).
+    // Facebook share links are resolved to the reel's numeric id, since every
+    // share of the same reel gets a different random code.
+    const parsed = (await resolveVideoLink(videoLink)) ?? parseVideoLink(videoLink)!;
     const mediaShortcode = parsed.mediaKey;
 
     if (!campaign.supportedPlatforms.includes(parsed.platform)) {
