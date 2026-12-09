@@ -4,6 +4,7 @@ import { successResponse, errorResponse } from "@/lib/api-response";
 import { requireAdmin } from "@/lib/auth";
 import { getImageUrls } from "@/lib/storage";
 import { AppError } from "@/lib/errors";
+import { submissionWhere, parseStatusFilter } from "@/lib/admin-submissions";
 
 export async function GET(
   request: NextRequest,
@@ -22,22 +23,12 @@ export async function GET(
     const campaign = await prisma.campaign.findUnique({ where: { id } });
     if (!campaign) return errorResponse("Campaign not found", 404);
 
-    const where = {
-      campaignId: id,
-      // Matches the public username or the email (admins often search by email).
-        ...(username
-          ? {
-              user: {
-                OR: [
-                  { username: { contains: username, mode: "insensitive" as const } },
-                  { email: { contains: username, mode: "insensitive" as const } },
-                ],
-              },
-            }
-          : {}),
-    };
+    const status   = parseStatusFilter(searchParams.get("status"));
+    // Stat cards ignore the status filter (they show every status) but follow the search.
+    const statsWhere = submissionWhere(id, { username });
+    const where      = submissionWhere(id, { username, status });
 
-    const [submissions, total] = await prisma.$transaction([
+    const [submissions, total, byStatus] = await prisma.$transaction([
       prisma.campaignSubmission.findMany({
         where,
         orderBy: { createdAt: "desc" },
@@ -48,11 +39,35 @@ export async function GET(
         },
       }),
       prisma.campaignSubmission.count({ where }),
+      // Campaign-wide totals (respecting the search filter), not just this page.
+      prisma.campaignSubmission.groupBy({
+        by: ["status"],
+        where: statsWhere,
+        orderBy: { status: "asc" },
+        _count: { _all: true },
+        _sum: { views: true, earnings: true },
+      }),
     ]);
+
+    // Rejected submissions don't count toward views/earnings.
+    const stats = { total: 0, approved: 0, rejected: 0, pending: 0, totalViews: 0, totalEarnings: 0 };
+    for (const g of byStatus) {
+      const count = (g._count as { _all?: number } | undefined)?._all ?? 0;
+      stats.total += count;
+      if (g.status === "APPROVED") stats.approved = count;
+      else if (g.status === "REJECTED") stats.rejected = count;
+      else if (g.status === "PENDING") stats.pending = count;
+      if (g.status !== "REJECTED") {
+        stats.totalViews += g._sum?.views ?? 0;
+        stats.totalEarnings += g._sum?.earnings ?? 0;
+      }
+    }
+    stats.totalEarnings = Math.round(stats.totalEarnings * 100) / 100;
 
     return successResponse({
       submissions,
       total,
+      stats,
       page,
       limit,
       campaign: { ...campaign, images: getImageUrls(campaign.images) },

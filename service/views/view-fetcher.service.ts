@@ -143,9 +143,9 @@ async function ytWatchPage(id: string): Promise<number | null> {
 
 function igMediaViews(media: Record<string, unknown> | null | undefined): number | null {
   if (!media) return null;
-  // Reels show "plays"/views; older videos use video_view_count.
+  // Use play_count (includes plays of the reel cross-posted to Facebook), never
+  // ig_play_count (Instagram-only plays). Older videos use video_view_count.
   return (
-    toInt(media.ig_play_count) ??
     toInt(media.play_count) ??
     toInt(media.video_play_count) ??
     toInt(media.video_view_count) ??
@@ -154,7 +154,7 @@ function igMediaViews(media: Record<string, unknown> | null | undefined): number
 }
 
 /** Instagram view-count keys, in plain and JSON-escaped (\"key\":123) form. */
-const IG_COUNT_PATTERNS: RegExp[] = ["ig_play_count", "play_count", "video_play_count", "video_view_count", "view_count"]
+const IG_COUNT_PATTERNS: RegExp[] = ["play_count", "video_play_count", "video_view_count", "view_count"]
   .flatMap((k) => [new RegExp(`"${k}":(\\d+)`), new RegExp(`\\\\"${k}\\\\":(\\d+)`)]);
 
 /** Shortcode → numeric media id (base64-style alphabet). */
@@ -373,6 +373,13 @@ function fbCountIn(text: string): number | null {
   return null;
 }
 
+/** Dev-only: log which key/text around `n` produced a count, to debug wrong numbers. */
+function fbExplain(html: string, n: number, where: string): void {
+  const i = html.search(new RegExp(`[":>]${n}(?:[",}<\\s]|$)`));
+  const snippet = i >= 0 ? html.slice(Math.max(0, i - 120), i + 40).replace(/\s+/g, " ") : "(not found verbatim)";
+  console.info(`[view-fetch] facebook ${where}: candidate ${n} ← …${snippet}…`);
+}
+
 /**
  * Pages also carry suggested reels with their own counts, so only look in a
  * window around occurrences of the target video id (whole page if unknown).
@@ -387,6 +394,34 @@ function fbCountNear(html: string, videoId: string | null, radius = 3000): numbe
     i = html.indexOf(needle, i + needle.length);
   }
   return null;
+}
+
+/**
+ * Facebook's own count for THIS video, from the page's og:title / og:description
+ * ("3.4K views · 31 reactions | …"). It's rounded, but it can't belong to a
+ * different video, so it's used to sanity-check exact counts from the JSON.
+ * Also present on the logged-out (login-walled) page.
+ */
+interface FbMetaCount { value: number; step: number }
+function fbMetaViews(html: string): FbMetaCount | null {
+  const re = /<meta[^>]+(?:property|name)="(?:og:title|og:description|twitter:title|description)"[^>]+content="([\d.,]+)\s*([KMB])?\s*(?:views|plays)\b/i;
+  const m = html.match(re);
+  if (!m) return null;
+  const num = m[1].replace(/,/g, "");
+  const value = parseHumanCount(num + (m[2] ?? ""));
+  if (value === null) return null;
+  const decimals = num.includes(".") ? num.split(".")[1].length : 0;
+  const mult = m[2] ? ({ K: 1e3, M: 1e6, B: 1e9 } as const)[m[2].toUpperCase() as "K" | "M" | "B"] : 1;
+  // "3.4K" covers roughly 3,300–3,500 (allow either rounding direction); "812" is exact.
+  const step = mult === 1 ? 0 : mult / 10 ** decimals;
+  return { value, step };
+}
+
+/** Does an exact JSON count agree with the rounded meta count? */
+function fbAgreesWithMeta(exact: number, meta: FbMetaCount | null): boolean {
+  if (!meta) return true;
+  if (meta.step === 0) return exact === meta.value;
+  return exact >= meta.value - meta.step && exact <= meta.value + meta.step;
 }
 
 function fbIsWalled(html: string): boolean {
@@ -464,61 +499,137 @@ function fbOwnerIdFor(html: string, videoId: string): string | null {
 }
 
 /**
+ * Exact play count for THIS video. Facebook carries two counters side by side:
+ *   "video_view_count":1768, … "play_count_reduced":"3.4K","play_count":3481
+ * The play count is what Facebook shows publicly ("3.4K views"), so that's the
+ * one we use (Instagram reels use the play count too). Only counts whose
+ * nearest preceding video id is ours are taken, so suggested videos never match.
+ */
+function fbPlayCountFor(html: string, videoId: string): number | null {
+  const ours = `"id":"${videoId}"`;
+  let rounded: number | null = null;
+  for (const m of html.matchAll(/"play_count":(\d+)|"play_count_reduced":"([^"]+)"/g)) {
+    const at = m.index ?? 0;
+    const before = html.slice(Math.max(0, at - 600), at);
+    const idAt = before.lastIndexOf(ours);
+    if (idAt < 0) continue;
+    // Another video's id between ours and the count means it belongs to that one.
+    if (/"id":"\d{5,}"/.test(before.slice(idAt + ours.length))) continue;
+    if (m[1] !== undefined) {
+      const exact = toInt(m[1]);
+      if (exact !== null) return exact; // exact beats the rounded "3.4K"
+    } else if (rounded === null) {
+      rounded = parseHumanCount(m[2]);
+    }
+  }
+  return rounded;
+}
+
+/**
  * Facebook view counts, logged in (cookies) or logged out:
- *  1. the submitted reel/video page itself
- *  2. the classic watch page (/watch/?v=<id>), which prints "X views"
- *  3. the creator's Reels tab, where each tile shows its play count
+ *  1. the classic watch page (/watch/?v=<id>), which carries the play count and
+ *     the "X views" meta tag (reel pages usually have neither, so they're only a
+ *     fallback: trying watch first saves a request per link)
+ *  2. the submitted reel/video page (also needed to find the id of share links)
+ *  3. the mobile reel page
+ *  4. the creator's Reels tab, where each tile shows its play count
  *     (only finds reels recent enough to be in the first batch)
+ * Exact counts must agree with the page's own rounded "X views" when present.
  */
 async function fbFetchViews(url: string, cookie?: string | null): Promise<number | null> {
   const tag = cookie ? "logged-in" : "logged-out";
-  const page = await fbGet(url, cookie);
-  if (fbIsWalled(page.html)) throw new Error("login wall (set Facebook cookies in Admin > Settings)");
+  const dev = process.env.NODE_ENV !== "production";
+  let meta: FbMetaCount | null = null;
+  const noteMeta = (html: string, where: string) => {
+    if (meta) return;
+    meta = fbMetaViews(html);
+    if (meta && dev) console.info(`[view-fetch] facebook ${tag}: page says ~${meta.value} views (${where})`);
+  };
+  const accept = (n: number | null, where: string, html?: string): number | null => {
+    if (n === null) return null;
+    if (dev && html) fbExplain(html, n, `${tag} ${where}`);
+    if (fbAgreesWithMeta(n, meta)) return n;
+    console.warn(`[view-fetch] facebook ${where}: ignoring ${n}, page says ~${meta?.value} views`);
+    return null;
+  };
+  const countIn = (html: string, id: string, where: string) =>
+    accept(fbPlayCountFor(html, id), `${where} (play count)`, html) ??
+    accept(fbCountNear(html, id), where, html);
 
-  const videoId = fbVideoIdFromUrl(url) ?? fbVideoIdFromUrl(page.finalUrl);
-  const direct = fbCountNear(page.html, videoId);
-  if (direct !== null) return direct;
+  let videoId = fbVideoIdFromUrl(url);
+  let page: { html: string; finalUrl: string } | null = null;
+
+  // Share links (/share/r/…) carry no id: load the page once to find it.
   if (!videoId) {
-    await fbDebugSave(`${tag}-page`, page.html);
-    throw new Error("no view count on page and no video id found");
+    page = await fbGet(url, cookie);
+    noteMeta(page.html, "submitted page");
+    videoId = fbVideoIdFromUrl(page.finalUrl);
+    if (!videoId) {
+      if (meta) return (meta as FbMetaCount).value;
+      if (fbIsWalled(page.html)) throw new Error("login wall (set Facebook cookies in Admin > Settings)");
+      const n = fbCountIn(page.html);
+      if (n !== null) return n;
+      await fbDebugSave(`${tag}-page`, page.html);
+      throw new Error("no view count on page and no video id found");
+    }
   }
 
-  // Mobile website: a lighter page that often renders counts the desktop page loads lazily.
+  // 1. Watch page first.
+  const watch = await fbGet(`https://www.facebook.com/watch/?v=${videoId}`, cookie).catch(() => null);
+  if (watch) {
+    noteMeta(watch.html, "watch page");
+    if (!fbIsWalled(watch.html)) {
+      const n = countIn(watch.html, videoId, "watch page");
+      if (n !== null) return n;
+    }
+    if (meta) return (meta as FbMetaCount).value;
+  }
+
+  // 2. The submitted page (unless already loaded for a share link).
+  if (!page) page = await fbGet(url, cookie).catch(() => null);
+  if (page) {
+    noteMeta(page.html, "submitted page");
+    if (!fbIsWalled(page.html)) {
+      const n = countIn(page.html, videoId, "reel page");
+      if (n !== null) return n;
+    }
+    if (meta) return (meta as FbMetaCount).value;
+  }
+  if (page && fbIsWalled(page.html) && (!watch || fbIsWalled(watch.html))) {
+    throw new Error("login wall (set Facebook cookies in Admin > Settings)");
+  }
+
+  // 3. Mobile website: a lighter page that sometimes renders counts eagerly.
   const mobile = await fbGet(`https://m.facebook.com/reel/${videoId}/`, cookie, MOBILE_UA).catch(() => null);
   if (mobile && !fbIsWalled(mobile.html)) {
     // The mobile page embeds JSON as escaped strings (\"id\":\"...\"); unescape first.
-    const n = fbCountNear(mobile.html, videoId) ?? fbCountNear(mobile.html.replace(/\\"/g, '"'), videoId);
+    const n = countIn(mobile.html.replace(/\\"/g, '"'), videoId, "mobile page");
     if (n !== null) return n;
     await fbDebugSave(`${tag}-mobile`, mobile.html);
   }
 
-  const watch = await fbGet(`https://www.facebook.com/watch/?v=${videoId}`, cookie).catch(() => null);
-  if (watch && !fbIsWalled(watch.html)) {
-    const n = fbCountNear(watch.html, videoId);
-    if (n !== null) return n;
-  }
-
-  const ownerId = fbOwnerIdFor(page.html, videoId);
+  // 4. Creator's Reels tab.
+  const ownerId = (watch && fbOwnerIdFor(watch.html, videoId)) || (page && fbOwnerIdFor(page.html, videoId)) || null;
   let tilesSeen = 0;
   if (ownerId) {
     const reels = await fbGet(`https://www.facebook.com/profile.php?id=${ownerId}&sk=reels_tab`, cookie).catch(() => null);
     if (reels && !fbIsWalled(reels.html)) {
       const counts = fbReelsTabCounts(reels.html);
-      const n = counts.get(videoId);
-      if (n !== undefined) return n;
+      const n = accept(counts.get(videoId) ?? null, "reels tab", reels.html);
+      if (n !== null) return n;
       tilesSeen = counts.size;
       if (tilesSeen === 0) await fbDebugSave(`${tag}-reels-tab`, reels.html);
     }
   }
 
   if (tilesSeen === 0) {
-    await fbDebugSave(`${tag}-page`, page.html);
     if (watch) await fbDebugSave(`${tag}-watch`, watch.html);
+    if (page) await fbDebugSave(`${tag}-page`, page.html);
   }
   throw new Error(
     tilesSeen > 0
       ? `Facebook only shows view counts for a creator's ${tilesSeen} most recent reels, and this reel is older. Enter the views manually.`
-      : `no view count on reel page, watch page${ownerId ? " or creator's reels tab" : ""} (video ${videoId})`,
+      : `no view count on watch page, reel page${ownerId ? " or creator's reels tab" : ""} (video ${videoId})`,
   );
 }
 

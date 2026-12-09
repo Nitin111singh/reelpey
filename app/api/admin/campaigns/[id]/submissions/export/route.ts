@@ -5,13 +5,14 @@ import { requireAdmin } from "@/lib/auth";
 import { errorResponse } from "@/lib/api-response";
 import { AppError } from "@/lib/errors";
 import { PLATFORM_LABELS } from "@/lib/social-links";
+import { submissionWhere, parseStatusFilter } from "@/lib/admin-submissions";
 
 export const runtime = "nodejs";
 
 /**
  * GET /api/admin/campaigns/[id]/submissions/export
  * Download ALL submissions of a campaign (not just the current page) as .xlsx.
- * Optional ?username= filter, same as the list endpoint.
+ * Optional ?username= and ?status= filters, same as the list endpoint.
  */
 export async function GET(
   request: NextRequest,
@@ -21,6 +22,7 @@ export async function GET(
     await requireAdmin(request);
     const { id } = await params;
     const username = request.nextUrl.searchParams.get("username")?.trim() || undefined;
+    const status = parseStatusFilter(request.nextUrl.searchParams.get("status"));
 
     const campaign = await prisma.campaign.findUnique({
       where: { id },
@@ -29,20 +31,7 @@ export async function GET(
     if (!campaign) return errorResponse("Campaign not found", 404);
 
     const submissions = await prisma.campaignSubmission.findMany({
-      where: {
-        campaignId: id,
-        // Matches the public username or the email (admins often search by email).
-        ...(username
-          ? {
-              user: {
-                OR: [
-                  { username: { contains: username, mode: "insensitive" as const } },
-                  { email: { contains: username, mode: "insensitive" as const } },
-                ],
-              },
-            }
-          : {}),
-      },
+      where: submissionWhere(id, { username, status }),
       orderBy: { createdAt: "desc" },
       include: {
         user: { select: { username: true, email: true, phoneNumber: true, upiId: true } },

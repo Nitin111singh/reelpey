@@ -22,12 +22,23 @@ import {
   Search,
   Download,
   RefreshCw,
+  CheckCheck,
 } from "lucide-react";
 import type { Submission } from "@/components/admin/types";
 import { calculateEarnings } from "@/lib/social-links";
 import { platformUi } from "@/components/icons/SocialPlatform";
 
 const LIMIT = 20;
+/** Rows per bulk fetch-views request (server max 10); keeps each call short and shows progress. */
+const FETCH_CHUNK = 5;
+
+type StatusFilter = "" | "PENDING" | "APPROVED" | "REJECTED";
+const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
+  { value: "",         label: "All" },
+  { value: "PENDING",  label: "Pending" },
+  { value: "APPROVED", label: "Approved" },
+  { value: "REJECTED", label: "Rejected" },
+];
 
 const STATUS_STYLES = {
   PENDING:  { label: "Pending",  icon: Clock,        cls: "bg-amber-500/15 text-amber-400 border-amber-500/25" },
@@ -86,29 +97,34 @@ export default function CampaignSubmissionsPage() {
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState("");
 
-  const load = useCallback(async (p: number, username: string) => {
-    setIsLoading(true);
+  // status filter + bulk selection
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("");
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkBusy, setBulkBusy] = useState<null | "approve" | "reject" | "fetch" | "approve-all">(null);
+  const [bulkProgress, setBulkProgress] = useState("");
+  const [bulkMessage, setBulkMessage] = useState<{ text: string; error?: boolean } | null>(null);
+
+  const load = useCallback(async (p: number, username: string, status: StatusFilter, silent = false) => {
+    if (!silent) { setIsLoading(true); setBulkMessage(null); }
     try {
       const qs = new URLSearchParams({ page: String(p), limit: String(LIMIT) });
       if (username) qs.set("username", username);
+      if (status) qs.set("status", status);
       const res = await fetch(`/api/admin/campaigns/${campaignId}/submissions?${qs}`);
       const data = await res.json();
       if (data.success) {
         const subs: Submission[] = data.data.submissions;
         setSubmissions(subs);
         setTotal(data.data.total);
+        // keep only selections still visible on this page
+        setSelected((prev) => new Set(subs.filter((x) => prev.has(x.id)).map((x) => x.id)));
         if (data.data.campaign) setCampaign(data.data.campaign);
 
-        // compute stats — rejected submissions don't count toward views/earnings
-        const approved      = subs.filter((s) => s.status === "APPROVED").length;
-        const rejected      = subs.filter((s) => s.status === "REJECTED").length;
-        const pending       = subs.filter((s) => s.status === "PENDING").length;
-        const totalViews    = subs.filter((s) => s.status !== "REJECTED").reduce((a, s) => a + (s.views    ?? 0), 0);
-        const totalEarnings = subs.filter((s) => s.status !== "REJECTED").reduce((a, s) => a + (s.earnings ?? 0), 0);
-        setStats({ total: data.data.total, approved, rejected, pending, totalViews, totalEarnings });
+        // Totals for the whole campaign (server-side), not just this page.
+        if (data.data.stats) setStats(data.data.stats);
       }
     } finally {
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     }
   }, [campaignId]);
 
@@ -122,15 +138,149 @@ export default function CampaignSubmissionsPage() {
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
   }, [searchInput]);
 
-  useEffect(() => { load(page, usernameFilter); }, [page, usernameFilter, load]);
+  // (load() also drops selections that aren't on the newly loaded page)
+  useEffect(() => { load(page, usernameFilter, statusFilter); }, [page, usernameFilter, statusFilter, load]);
 
-  function recomputeStats(subs: Submission[], apiTotal: number) {
-    const approved      = subs.filter((s) => s.status === "APPROVED").length;
-    const rejected      = subs.filter((s) => s.status === "REJECTED").length;
-    const pending       = subs.filter((s) => s.status === "PENDING").length;
-    const totalViews    = subs.filter((s) => s.status !== "REJECTED").reduce((a, s) => a + (s.views    ?? 0), 0);
-    const totalEarnings = subs.filter((s) => s.status !== "REJECTED").reduce((a, s) => a + (s.earnings ?? 0), 0);
-    setStats({ total: apiTotal, approved, rejected, pending, totalViews, totalEarnings });
+  // ── Bulk actions ──────────────────────────────────────────────────────────
+
+  async function postBulk(body: Record<string, unknown>) {
+    const res = await fetch(`/api/admin/campaigns/${campaignId}/submissions/bulk`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => null);
+    if (!data?.success) throw new Error(data?.error?.message || "Bulk action failed");
+    return data.data;
+  }
+
+  function toggleSelect(id: string) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  }
+
+  const allOnPageSelected = submissions.length > 0 && submissions.every((s) => selected.has(s.id));
+  function toggleSelectAll() {
+    setSelected(allOnPageSelected ? new Set() : new Set(submissions.map((s) => s.id)));
+  }
+
+  async function handleBulkStatus(status: "APPROVED" | "REJECTED") {
+    const ids = [...selected];
+    if (ids.length === 0) return;
+    setBulkBusy(status === "APPROVED" ? "approve" : "reject");
+    setBulkMessage(null);
+    try {
+      const data = await postBulk({ action: "set-status", status, ids });
+      setBulkMessage({ text: `${data.updated} submission${data.updated === 1 ? "" : "s"} ${status === "APPROVED" ? "approved" : "rejected"}.` });
+      setSelected(new Set());
+      await load(page, usernameFilter, statusFilter, true);
+    } catch (e) {
+      setBulkMessage({ text: e instanceof Error ? e.message : "Bulk action failed", error: true });
+    } finally {
+      setBulkBusy(null);
+    }
+  }
+
+  async function handleApproveAllPending() {
+    const n = stats.pending;
+    if (n === 0) return;
+    const scope = usernameFilter ? ` matching "${usernameFilter}"` : " in this campaign";
+    if (!window.confirm(`Approve all ${n} pending submission${n === 1 ? "" : "s"}${scope}? Reject the bad ones first.`)) return;
+    setBulkBusy("approve-all");
+    setBulkMessage(null);
+    try {
+      const data = await postBulk({ action: "approve-all-pending", username: usernameFilter || undefined });
+      setBulkMessage({ text: `${data.updated} pending submission${data.updated === 1 ? "" : "s"} approved.` });
+      setSelected(new Set());
+      await load(page, usernameFilter, statusFilter, true);
+    } catch (e) {
+      setBulkMessage({ text: e instanceof Error ? e.message : "Bulk action failed", error: true });
+    } finally {
+      setBulkBusy(null);
+    }
+  }
+
+  /** Fetch + auto-save views for the selected rows, a few per request. */
+  async function handleBulkFetchViews() {
+    const ids = [...selected];
+    if (ids.length === 0) return;
+    setBulkBusy("fetch");
+    setBulkMessage(null);
+    let saved = 0, failed = 0, skipped = 0, done = 0;
+    try {
+      for (let i = 0; i < ids.length; i += FETCH_CHUNK) {
+        const chunk = ids.slice(i, i + FETCH_CHUNK);
+        setBulkProgress(`Fetching ${Math.min(done + chunk.length, ids.length)}/${ids.length}…`);
+        setFetchingViews((prev) => ({ ...prev, ...Object.fromEntries(chunk.map((id) => [id, true])) }));
+        try {
+          const data = await postBulk({ action: "fetch-views", ids: chunk });
+          saved += data.saved;
+          type R = { id: string; ok: boolean; views?: number; earnings?: number; changed?: boolean; skipped?: boolean; error?: string };
+          const results: R[] = data.results;
+          setRowError((prev) => {
+            const next = { ...prev };
+            for (const r of results) {
+              if (r.ok || r.skipped) delete next[r.id];
+              else next[r.id] = r.error || "Couldn't fetch views";
+            }
+            return next;
+          });
+          for (const r of results) {
+            if (r.skipped) skipped++;
+            else if (!r.ok) failed++;
+          }
+          // Reflect saved numbers locally (stats are refreshed at the end).
+          const byId = new Map(results.filter((r) => r.ok).map((r) => [r.id, r]));
+          setSubmissions((prev) => prev.map((s) => {
+            const r = byId.get(s.id);
+            return r ? { ...s, views: r.views ?? s.views, earnings: r.earnings ?? s.earnings } : s;
+          }));
+        } catch (e) {
+          failed += chunk.length;
+          const msg = e instanceof Error ? e.message : "Couldn't fetch views";
+          setRowError((prev) => ({ ...prev, ...Object.fromEntries(chunk.map((id) => [id, msg])) }));
+        } finally {
+          setFetchingViews((prev) => ({ ...prev, ...Object.fromEntries(chunk.map((id) => [id, false])) }));
+          done += chunk.length;
+        }
+      }
+      const parts = [`${saved} updated`];
+      if (failed) parts.push(`${failed} failed (enter manually)`);
+      if (skipped) parts.push(`${skipped} rejected skipped`);
+      setBulkMessage({ text: `Views fetched: ${parts.join(", ")}.`, error: failed > 0 && saved === 0 });
+      await load(page, usernameFilter, statusFilter, true);
+    } finally {
+      setBulkBusy(null);
+      setBulkProgress("");
+    }
+  }
+
+  /**
+   * Adjust the campaign-wide stats when one row changes (old → new), so the
+   * totals stay correct without refetching. Rejected rows don't count toward
+   * views/earnings.
+   */
+  function applyStatsDelta(before: Submission, after: Submission) {
+    const contrib = (s: Submission) => ({
+      approved: s.status === "APPROVED" ? 1 : 0,
+      rejected: s.status === "REJECTED" ? 1 : 0,
+      pending:  s.status === "PENDING"  ? 1 : 0,
+      views:    s.status === "REJECTED" ? 0 : (s.views ?? 0),
+      earnings: s.status === "REJECTED" ? 0 : (s.earnings ?? 0),
+    });
+    const a = contrib(before);
+    const b = contrib(after);
+    setStats((st) => ({
+      ...st,
+      approved:      st.approved + b.approved - a.approved,
+      rejected:      st.rejected + b.rejected - a.rejected,
+      pending:       st.pending  + b.pending  - a.pending,
+      totalViews:    st.totalViews + b.views - a.views,
+      totalEarnings: Math.round((st.totalEarnings + b.earnings - a.earnings) * 100) / 100,
+    }));
   }
 
   async function handleReview(submissionId: string, newStatus: "APPROVED" | "REJECTED") {
@@ -143,11 +293,11 @@ export default function CampaignSubmissionsPage() {
       });
       const data = await res.json();
       if (data.success) {
-        const updated = submissions.map((s) =>
+        const before = submissions.find((s) => s.id === submissionId);
+        if (before) applyStatsDelta(before, { ...before, status: newStatus });
+        setSubmissions(submissions.map((s) =>
           s.id === submissionId ? { ...s, status: newStatus } : s
-        );
-        setSubmissions(updated);
-        recomputeStats(updated, total);
+        ));
       }
     } finally {
       setReviewing(null);
@@ -193,6 +343,7 @@ export default function CampaignSubmissionsPage() {
     try {
       const qs = new URLSearchParams();
       if (usernameFilter) qs.set("username", usernameFilter);
+      if (statusFilter) qs.set("status", statusFilter);
       const res = await fetch(`/api/admin/campaigns/${campaignId}/submissions/export?${qs}`);
       if (!res.ok) {
         const data = await res.json().catch(() => null);
@@ -234,9 +385,9 @@ export default function CampaignSubmissionsPage() {
       const data = await res.json();
       if (data.success) {
         const saved = { views: data.data.submission.views, earnings: data.data.submission.earnings };
-        const updated = submissions.map((s) => s.id === id ? { ...s, ...saved } : s);
-        setSubmissions(updated);
-        recomputeStats(updated, total);
+        const before = submissions.find((s) => s.id === id);
+        if (before) applyStatsDelta(before, { ...before, ...saved });
+        setSubmissions(submissions.map((s) => s.id === id ? { ...s, ...saved } : s));
         cancelEdit(id);
         setRowError((prev) => { const next = { ...prev }; delete next[id]; return next; });
       } else {
@@ -320,25 +471,99 @@ export default function CampaignSubmissionsPage() {
           ))}
         </div>
 
-        {/* ── Search / filter ── */}
-        <div className="relative max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-tertiary pointer-events-none" />
-          <input
-            type="text"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Filter by username or email…"
-            className="w-full bg-white/5 border border-white/8 rounded-xl pl-9 pr-4 py-2.5 text-sm text-white placeholder:text-text-tertiary focus:outline-none focus:border-white/20 transition-colors"
-          />
-          {searchInput && (
-            <button
-              onClick={() => setSearchInput("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-text-tertiary hover:text-white transition-colors"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          )}
+        {/* ── Search / status filter / approve all ── */}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative w-full max-w-sm">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-tertiary pointer-events-none" />
+            <input
+              type="text"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder="Filter by username or email…"
+              className="w-full bg-white/5 border border-white/8 rounded-xl pl-9 pr-4 py-2.5 text-sm text-white placeholder:text-text-tertiary focus:outline-none focus:border-white/20 transition-colors"
+            />
+            {searchInput && (
+              <button
+                onClick={() => setSearchInput("")}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-text-tertiary hover:text-white transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-white/5 border border-white/8">
+            {STATUS_FILTERS.map((f) => (
+              <button
+                key={f.value || "all"}
+                onClick={() => { setPage(1); setStatusFilter(f.value); }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                  statusFilter === f.value ? "bg-white/15 text-white" : "text-text-tertiary hover:text-white"
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            onClick={handleApproveAllPending}
+            disabled={!!bulkBusy || stats.pending === 0}
+            title="Approve every pending submission (matching the search). Reject the bad ones first."
+            className="ml-auto inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            {bulkBusy === "approve-all" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCheck className="w-3.5 h-3.5" />}
+            Approve all pending ({stats.pending})
+          </button>
         </div>
+
+        {/* ── Bulk action bar ── */}
+        {(selected.size > 0 || bulkMessage) && (
+          <div className="sticky top-[73px] z-[5] flex flex-wrap items-center gap-2 px-4 py-3 rounded-xl bg-surface-1/95 backdrop-blur border border-violet-500/25">
+            {selected.size > 0 && (
+              <>
+                <span className="text-xs font-semibold text-white mr-1">{selected.size} selected</span>
+                <button
+                  onClick={() => handleBulkStatus("APPROVED")}
+                  disabled={!!bulkBusy}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-semibold transition-colors disabled:opacity-40"
+                >
+                  {bulkBusy === "approve" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+                  Approve
+                </button>
+                <button
+                  onClick={() => handleBulkStatus("REJECTED")}
+                  disabled={!!bulkBusy}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-300 text-xs font-semibold transition-colors disabled:opacity-40"
+                >
+                  {bulkBusy === "reject" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <XCircle className="w-3.5 h-3.5" />}
+                  Reject
+                </button>
+                <button
+                  onClick={handleBulkFetchViews}
+                  disabled={!!bulkBusy}
+                  title="Fetch views from the platforms and save them (rejected rows are skipped)"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 text-xs font-semibold transition-colors disabled:opacity-40"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${bulkBusy === "fetch" ? "animate-spin" : ""}`} />
+                  {bulkBusy === "fetch" ? bulkProgress || "Fetching…" : "Fetch & save views"}
+                </button>
+                <button
+                  onClick={() => setSelected(new Set())}
+                  disabled={!!bulkBusy}
+                  className="px-2 py-1.5 text-xs text-text-tertiary hover:text-white transition-colors disabled:opacity-40"
+                >
+                  Clear
+                </button>
+              </>
+            )}
+            {bulkMessage && (
+              <span className={`text-xs ml-auto ${bulkMessage.error ? "text-red-400" : "text-text-secondary"}`}>
+                {bulkMessage.text}
+              </span>
+            )}
+          </div>
+        )}
 
         {/* ── Table ── */}
         {isLoading ? (
@@ -362,6 +587,16 @@ export default function CampaignSubmissionsPage() {
                 <table className="w-full text-sm text-left">
                   <thead>
                     <tr className="border-b border-line text-text-tertiary text-xs uppercase tracking-wider bg-white/[0.02]">
+                      <th className="pl-4 pr-1 py-3.5 w-8">
+                        <input
+                          type="checkbox"
+                          checked={allOnPageSelected}
+                          onChange={toggleSelectAll}
+                          disabled={!!bulkBusy}
+                          aria-label="Select all on this page"
+                          className="w-4 h-4 accent-violet-500 cursor-pointer"
+                        />
+                      </th>
                       <th className="px-4 py-3.5 font-medium w-10">#</th>
                       <th className="px-4 py-3.5 font-medium">User</th>
                       <th className="px-4 py-3.5 font-medium">Email</th>
@@ -386,7 +621,18 @@ export default function CampaignSubmissionsPage() {
                       const pui = platformUi(s.platform);
 
                       return (
-                        <tr key={s.id} className="hover:bg-white/[0.015] transition-colors">
+                        <tr key={s.id} className={`transition-colors ${selected.has(s.id) ? "bg-violet-500/[0.06]" : "hover:bg-white/[0.015]"}`}>
+                          {/* select */}
+                          <td className="pl-4 pr-1 py-4">
+                            <input
+                              type="checkbox"
+                              checked={selected.has(s.id)}
+                              onChange={() => toggleSelect(s.id)}
+                              disabled={!!bulkBusy}
+                              aria-label="Select submission"
+                              className="w-4 h-4 accent-violet-500 cursor-pointer"
+                            />
+                          </td>
                           {/* # */}
                           <td className="px-4 py-4 text-text-tertiary font-mono text-xs">
                             {(page - 1) * LIMIT + i + 1}
@@ -563,7 +809,7 @@ export default function CampaignSubmissionsPage() {
                   {submissions.length > 0 && (
                     <tfoot>
                       <tr className="border-t border-white/10 bg-white/[0.02]">
-                        <td colSpan={6} className="px-4 py-3 text-xs text-text-tertiary font-medium">
+                        <td colSpan={7} className="px-4 py-3 text-xs text-text-tertiary font-medium">
                           <div className="flex items-center gap-1.5">
                             <TrendingUp className="w-3.5 h-3.5" />
                             Page totals
